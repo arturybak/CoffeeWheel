@@ -1,0 +1,195 @@
+import { useMemo } from "react"
+import { StyleSheet } from "react-native"
+import {
+  Canvas,
+  Circle,
+  Group,
+  Line,
+  Path,
+  RadialGradient,
+  Skia,
+  Text,
+  useFont,
+  vec,
+} from "@shopify/react-native-skia"
+import type { Transforms3d } from "@shopify/react-native-skia"
+import { GestureDetector } from "react-native-gesture-handler"
+import { type SharedValue, useDerivedValue } from "react-native-reanimated"
+
+import type { FlavorNode } from "@/data/flavorWheel"
+
+import type { WheelGestureReturn } from "../hooks/useWheelGesture"
+
+const GAP_DEG = 0.25
+const LABEL_FONT_SIZE = 14
+
+interface FlavorWheelProps {
+  items: FlavorNode[]
+  outerR: number
+  innerR: number
+  cx: number
+  cy: number
+  activeSegmentIndex: number
+  pathColors: string[]
+  wheelOpacity: SharedValue<number>
+  wheelScale: SharedValue<number>
+  gestureHook: WheelGestureReturn
+}
+
+function buildSegmentPath(
+  i: number,
+  n: number,
+  outerR: number,
+  innerR: number,
+  cx: number,
+  cy: number,
+): ReturnType<typeof Skia.Path.Make> {
+  const segAngle = (2 * Math.PI) / n
+  const gapRad = (GAP_DEG * Math.PI) / 180
+  const startA = i * segAngle - segAngle / 2 + gapRad
+  const endA = i * segAngle + segAngle / 2 - gapRad
+
+  const startDeg = (startA * 180) / Math.PI
+  const sweepDeg = ((endA - startA) * 180) / Math.PI
+
+  const outerRect = { x: cx - outerR, y: cy - outerR, width: outerR * 2, height: outerR * 2 }
+  const innerRect = { x: cx - innerR, y: cy - innerR, width: innerR * 2, height: innerR * 2 }
+
+  const path = Skia.Path.Make()
+  path.moveTo(cx + outerR * Math.cos(startA), cy + outerR * Math.sin(startA))
+  path.arcToOval(outerRect, startDeg, sweepDeg, false)
+  path.lineTo(cx + innerR * Math.cos(endA), cy + innerR * Math.sin(endA))
+  path.arcToOval(innerRect, startDeg + sweepDeg, -sweepDeg, false)
+  path.close()
+  return path
+}
+
+export function FlavorWheel({
+  items,
+  outerR,
+  innerR,
+  cx,
+  cy,
+  activeSegmentIndex,
+  pathColors,
+  wheelOpacity,
+  wheelScale,
+  gestureHook,
+}: FlavorWheelProps) {
+  const { rotation, gesture } = gestureHook
+
+  const labelFont = useFont(
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    require("@expo-google-fonts/space-grotesk/600SemiBold/SpaceGrotesk_600SemiBold.ttf"),
+    LABEL_FONT_SIZE,
+  )
+
+  const n = items.length
+  const segAngle = n > 0 ? (2 * Math.PI) / n : 0
+  const labelR = (outerR + innerR) / 2
+
+  const segmentPaths = useMemo(
+    () => items.map((_, i) => buildSegmentPath(i, n, outerR, innerR, cx, cy)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [n, outerR, innerR, cx, cy],
+  )
+
+  const gradientColors = useMemo<string[]>(() => {
+    if (pathColors.length === 0) return ["transparent"]
+    const stops = pathColors.map((c, i) => {
+      const alphaHex = Math.max(8, 44 - i * 10)
+        .toString(16)
+        .padStart(2, "0")
+      return c + alphaHex
+    })
+    stops.push("transparent")
+    return stops
+  }, [pathColors])
+
+  const gradientPositions = useMemo<number[]>(() => {
+    const len = gradientColors.length
+    if (len <= 1) return [1]
+    return gradientColors.map((_, i) => i / (len - 1))
+  }, [gradientColors])
+
+  const spinTransform = useDerivedValue<Transforms3d>(() => [{ rotate: rotation.get() }])
+  const scaleTransform = useDerivedValue<Transforms3d>(() => [{ scale: wheelScale.get() }])
+
+  const canvasWidth = outerR + 30
+  const canvasHeight = cy * 2
+
+  return (
+    <GestureDetector gesture={gesture}>
+      <Canvas style={[styles.canvas, { width: canvasWidth, height: canvasHeight }]}>
+        {/* Subtle path-history color wash emanating from the wheel center */}
+        {pathColors.length > 0 && (
+          <Circle cx={cx} cy={cy} r={outerR * 1.3}>
+            <RadialGradient
+              c={vec(cx, cy)}
+              r={outerR * 1.3}
+              colors={gradientColors}
+              positions={gradientPositions}
+            />
+          </Circle>
+        )}
+
+        {/* Wheel: scale transition + rotation */}
+        <Group transform={scaleTransform} origin={vec(cx, cy)} opacity={wheelOpacity}>
+          <Group transform={spinTransform} origin={vec(cx, cy)}>
+            {items.map((item, i) => (
+              <Path
+                key={`seg-${item.id}`}
+                path={segmentPaths[i]}
+                color={item.color}
+                opacity={i === activeSegmentIndex ? 1 : 0.72}
+              />
+            ))}
+
+            {labelFont &&
+              items.map((item, i) => {
+                const midAngle = i * segAngle
+                const lx = cx + labelR * Math.cos(midAngle)
+                const ly = cy + labelR * Math.sin(midAngle)
+                const textWidth = labelFont.measureText(item.label).width
+
+                const labelTransform: Transforms3d = [
+                  { translateX: lx },
+                  { translateY: ly },
+                  { rotate: midAngle },
+                  { translateX: -textWidth / 2 },
+                  { translateY: LABEL_FONT_SIZE / 3 },
+                ]
+
+                const labelColor =
+                  i === activeSegmentIndex ? "rgba(255,255,255,1)" : "rgba(255,255,255,0.78)"
+
+                return (
+                  <Group key={`label-${item.id}`} transform={labelTransform}>
+                    <Text x={0} y={0} text={item.label} font={labelFont} color={labelColor} />
+                  </Group>
+                )
+              })}
+          </Group>
+        </Group>
+
+        {/* Fixed selection indicator at 3 o'clock */}
+        <Line
+          p1={vec(outerR - 18, cy)}
+          p2={vec(outerR + 6, cy)}
+          color="rgba(40,25,15,0.55)"
+          strokeWidth={2}
+          style="stroke"
+        />
+        <Circle cx={outerR + 11} cy={cy} r={4} color="rgba(40,25,15,0.6)" />
+      </Canvas>
+    </GestureDetector>
+  )
+}
+
+const styles = StyleSheet.create({
+  canvas: {
+    left: 0,
+    position: "absolute",
+    top: 0,
+  },
+})
