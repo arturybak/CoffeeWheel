@@ -17,8 +17,10 @@ import { GestureDetector } from "react-native-gesture-handler"
 import { type SharedValue, useDerivedValue } from "react-native-reanimated"
 
 import type { FlavorNode } from "@/data/flavorWheel"
+import { wheelReadableText } from "@/theme/wheelContrast"
 
 import type { WheelGestureReturn } from "../hooks/useWheelGesture"
+import { getSegmentLabelColor } from "../utils/getSegmentLabelColor"
 
 const GAP_DEG = 0.25
 const LABEL_FONT_SIZE = 14
@@ -161,8 +163,11 @@ export function FlavorWheel({
                   { translateY: LABEL_FONT_SIZE / 3 },
                 ]
 
-                const labelColor =
-                  i === activeSegmentIndex ? "rgba(255,255,255,1)" : "rgba(255,255,255,0.78)"
+                const labelColor = getSegmentLabelColor(
+                  item.color,
+                  i === activeSegmentIndex,
+                  wheelReadableText,
+                )
 
                 return (
                   <Group key={`label-${item.id}`} transform={labelTransform}>
