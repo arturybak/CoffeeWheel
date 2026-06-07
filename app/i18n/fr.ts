@@ -26,6 +26,16 @@ const fr: Translations = {
       button: "Essayons à nouveau",
     },
   },
+  wheelScreen: {
+    title: "Roue du café",
+    subtitle: "Faites tourner pour découvrir les notes aromatiques",
+    depthBroad: "Large",
+    depthNarrowing: "Restriction",
+    depthSpecific: "Spécifique",
+    goDeeper: "Approfondir",
+    saveToSession: "Enregistrer dans la session",
+    savedToast: "Enregistré {{path}}",
+  },
 }
 
 export default fr

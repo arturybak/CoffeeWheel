@@ -26,6 +26,16 @@ const es: Translations = {
       button: "Intentemos de nuevo",
     },
   },
+  wheelScreen: {
+    title: "Rueda del café",
+    subtitle: "Gira para descubrir las notas de sabor",
+    depthBroad: "Amplio",
+    depthNarrowing: "Restricción",
+    depthSpecific: "Específico",
+    goDeeper: "Profundiza",
+    saveToSession: "Guardar en la sesión",
+    savedToast: "Guardado {{path}}",
+  },
 }
 
 export default es

@@ -23,6 +23,16 @@ const en = {
       button: "Let's try this again",
     },
   },
+  wheelScreen: {
+    title: "Coffee Wheel",
+    subtitle: "Spin to explore flavour notes",
+    depthBroad: "Broad",
+    depthNarrowing: "Narrowing",
+    depthSpecific: "Specific",
+    goDeeper: "Go deeper",
+    saveToSession: "Save to session",
+    savedToast: "Saved {{path}}",
+  },
 }
 
 export default en
