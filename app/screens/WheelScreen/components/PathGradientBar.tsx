@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, TextStyle, View } from "react-native"
 import { LinearGradient } from "expo-linear-gradient"
-import Animated, { FadeIn, FadeOut } from "react-native-reanimated"
+import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated"
 
 import { PressableIcon } from "@/components/Icon"
 import { Text } from "@/components/Text"
@@ -15,76 +15,74 @@ import { buildPathGradientColors } from "../utils/buildPathGradientColors"
 
 interface PathGradientBarProps {
   path: FlavorNode[]
+  wheelOpacity: SharedValue<number>
   onNavigateBack: (index: number) => void
 }
 
-export function PathGradientBar({ path, onNavigateBack }: PathGradientBarProps) {
+export function PathGradientBar({ path, wheelOpacity, onNavigateBack }: PathGradientBarProps) {
   const { themed, theme } = useAppTheme()
+  const isEmpty = path.length === 0
   const gradientColors = buildPathGradientColors(path, theme.colors.pathTrack)
 
-  if (path.length === 0) {
-    return (
-      <View style={styles.emptyContainer}>
-        <Text tx="wheelScreen:title" preset="bold" style={themed($title)} />
-        <Text tx="wheelScreen:subtitle" size="xxs" style={[themed($subtitle), styles.subtitle]} />
-      </View>
-    )
-  }
-
-  const goUpOneLevel = () => onNavigateBack(path.length - 2)
+  const fadeStyle = useAnimatedStyle(() => ({ opacity: wheelOpacity.get() }))
 
   return (
-    <View style={styles.container}>
-      <View style={styles.barRow}>
-        <PressableIcon
-          accessibilityLabel={translate("common:back")}
-          accessibilityRole="button"
-          color={theme.colors.textDim}
-          containerStyle={styles.backButton}
-          hitSlop={spacing.xs}
-          icon="back"
-          onPress={goUpOneLevel}
-          size={BACK_ICON_SIZE}
-        />
+    <Animated.View style={[isEmpty ? styles.emptyContainer : styles.container, fadeStyle]}>
+      {isEmpty ? (
+        <>
+          <Text tx="wheelScreen:title" preset="bold" style={themed($title)} />
+          <Text tx="wheelScreen:subtitle" size="xxs" style={[themed($subtitle), styles.subtitle]} />
+        </>
+      ) : (
+        <>
+          <View style={styles.barRow}>
+            <PressableIcon
+              accessibilityLabel={translate("common:back")}
+              accessibilityRole="button"
+              color={theme.colors.textDim}
+              containerStyle={styles.backButton}
+              hitSlop={spacing.xs}
+              icon="back"
+              onPress={() => onNavigateBack(path.length - 2)}
+              size={BACK_ICON_SIZE}
+            />
 
-        <Animated.View
-          entering={FadeIn.duration(220)}
-          exiting={FadeOut.duration(160)}
-          style={styles.gradientWrap}
-        >
-          <LinearGradient
-            colors={gradientColors}
-            end={{ x: 1, y: 0.5 }}
-            start={{ x: 0, y: 0.5 }}
-            style={styles.gradientTrack}
-          />
-        </Animated.View>
-      </View>
-
-      <View style={styles.labelRow}>
-        {path.map((node, index) => {
-          const isLast = index === path.length - 1
-          return (
-            <View key={node.id} style={styles.labelSegment}>
-              <Pressable
-                disabled={isLast}
-                onPress={() => onNavigateBack(index)}
-                style={styles.labelPressable}
-              >
-                <Text
-                  text={node.label}
-                  size="xxs"
-                  weight="medium"
-                  style={[{ color: node.color }, isLast && themed($pathLabelActive)]}
-                  numberOfLines={1}
-                />
-              </Pressable>
-              {!isLast && <Text text=" / " size="xxs" style={themed($separator)} />}
+            <View style={styles.gradientWrap}>
+              <LinearGradient
+                colors={gradientColors}
+                end={{ x: 1, y: 0.5 }}
+                start={{ x: 0, y: 0.5 }}
+                style={styles.gradientTrack}
+              />
             </View>
-          )
-        })}
-      </View>
-    </View>
+          </View>
+
+          <View style={styles.labelRow}>
+            {path.map((node, index) => {
+              const isLast = index === path.length - 1
+              return (
+                <View key={node.id} style={styles.labelSegment}>
+                  <Pressable
+                    disabled={isLast}
+                    onPress={() => onNavigateBack(index)}
+                    style={styles.labelPressable}
+                  >
+                    <Text
+                      text={node.label}
+                      size="xxs"
+                      weight="medium"
+                      style={[{ color: node.color }, isLast && themed($pathLabelActive)]}
+                      numberOfLines={1}
+                    />
+                  </Pressable>
+                  {!isLast && <Text text=" / " size="xxs" style={themed($separator)} />}
+                </View>
+              )
+            })}
+          </View>
+        </>
+      )}
+    </Animated.View>
   )
 }
 

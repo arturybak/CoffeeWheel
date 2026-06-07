@@ -1,5 +1,7 @@
 const palette = {
   neutral100: "#FFFFFF",
+  /** SCAA flavor wheel poster backdrop — slightly lifted from print #CDCCC4 */
+  poster: "#DAD9D3",
   neutral200: "#F4F2F1",
   neutral300: "#D7CEC9",
   neutral400: "#B6ACA6",
@@ -57,7 +59,7 @@ export const colors = {
   /**
    * The default color of the screen background.
    */
-  background: palette.neutral200,
+  background: palette.poster,
   /**
    * The default border color.
    */

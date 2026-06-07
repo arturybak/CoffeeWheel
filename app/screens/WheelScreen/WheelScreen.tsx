@@ -18,22 +18,20 @@ import { useWheelGesture } from "./hooks/useWheelGesture"
 import { useWheelState } from "./hooks/useWheelState"
 import { useWheelTransitions } from "./hooks/useWheelTransitions"
 import { buildTastingPath } from "./utils/buildTastingPath"
+import { snapWheel } from "./utils/wheelMotion"
 
 export function WheelScreen() {
   const insets = useSafeAreaInsets()
   const { themed } = useAppTheme()
 
   const { activePath, currentItems, drillIn, navigateBack, isLeaf } = useWheelState()
-  const { saveSession, toastMessage } = usePracticeSession()
+  const { saveSession, savePulse, toastMessage } = usePracticeSession()
   const gestureHook = useWheelGesture(currentItems.length)
   const { rotation, activeIndex, isDragging } = gestureHook
 
   const [activeSegmentIndex, setActiveSegmentIndex] = useState(0)
-  const [isDraggingJS, setIsDraggingJS] = useState(false)
 
-  const resetActiveSegment = useCallback(() => {
-    setActiveSegmentIndex(0)
-  }, [])
+  const resetActiveSegment = useCallback(() => setActiveSegmentIndex(0), [])
 
   const transitions = useWheelTransitions({
     drillIn,
@@ -42,7 +40,7 @@ export function WheelScreen() {
     resetActiveSegment,
   })
 
-  const { wheelOpacity, wheelScale, requestDrillIn, requestNavigateBack, playLeafAcknowledgement } =
+  const { wheelOpacity, wheelScale, requestDrillIn, requestNavigateBack, requestResetToRoot } =
     transitions
 
   useAnimatedReaction(
@@ -53,16 +51,6 @@ export function WheelScreen() {
       }
     },
     [activeIndex],
-  )
-
-  useAnimatedReaction(
-    () => isDragging.get(),
-    (current, previous) => {
-      if (current !== previous) {
-        scheduleOnRN(setIsDraggingJS, current)
-      }
-    },
-    [isDragging],
   )
 
   const activeNode = currentItems[activeSegmentIndex] ?? null
@@ -79,13 +67,31 @@ export function WheelScreen() {
     const path = buildTastingPath(activePath, activeNode)
     saveSession(path)
     haptic.save()
-    playLeafAcknowledgement()
-  }, [activeNode, activePath, saveSession, playLeafAcknowledgement])
+
+    if (activePath.length > 0) {
+      requestResetToRoot({ haptic: false })
+    } else if (activeSegmentIndex !== 0) {
+      resetActiveSegment()
+      snapWheel(rotation, 0)
+    }
+  }, [
+    activeNode,
+    activePath,
+    activeSegmentIndex,
+    saveSession,
+    requestResetToRoot,
+    resetActiveSegment,
+    rotation,
+  ])
 
   return (
     <View style={themed($root)}>
       <View style={{ paddingTop: insets.top }}>
-        <PathGradientBar path={activePath} onNavigateBack={requestNavigateBack} />
+        <PathGradientBar
+          path={activePath}
+          wheelOpacity={wheelOpacity}
+          onNavigateBack={requestNavigateBack}
+        />
       </View>
 
       <View style={styles.contentArea}>
@@ -129,7 +135,8 @@ export function WheelScreen() {
             node={activeNode}
             pathDepth={activePath.length}
             isLeaf={activeNode ? isLeaf(activeNode) : false}
-            isDragging={isDraggingJS}
+            isDragging={isDragging}
+            savePulse={savePulse}
             onGoDeeper={handleGoDeeper}
             onSave={handleSave}
           />

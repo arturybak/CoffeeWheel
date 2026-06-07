@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState } from "react"
-import { type SharedValue, useSharedValue, withSpring, withTiming } from "react-native-reanimated"
-import { scheduleOnRN } from "react-native-worklets"
+import { useCallback } from "react"
+import { type SharedValue, useSharedValue } from "react-native-reanimated"
 
 import type { FlavorNode } from "@/data/flavorWheel"
 import { haptic } from "@/utils/haptics"
 
-import { MOTION } from "../constants/motion"
+import { WHEEL_LEVEL_SCALE } from "../constants/motion"
+import { runWheelEnter, runWheelExit } from "../utils/wheelMotion"
 
 interface UseWheelTransitionsParams {
   drillIn: (node: FlavorNode) => void
@@ -19,7 +19,7 @@ export interface WheelTransitions {
   wheelScale: SharedValue<number>
   requestDrillIn: (node: FlavorNode) => void
   requestNavigateBack: (index: number) => void
-  playLeafAcknowledgement: () => void
+  requestResetToRoot: (options?: { haptic?: boolean }) => void
 }
 
 export function useWheelTransitions({
@@ -31,93 +31,42 @@ export function useWheelTransitions({
   const wheelOpacity = useSharedValue(1)
   const wheelScale = useSharedValue(1)
 
-  const [pendingDrillNode, setPendingDrillNode] = useState<FlavorNode | null>(null)
-  const [pendingBackIdx, setPendingBackIdx] = useState<number | null>(null)
-
-  const playEnterAnimation = useCallback(
-    (initialScale: number) => {
-      wheelScale.set(initialScale)
-      wheelOpacity.set(withTiming(1, { duration: MOTION.transitionInMs }))
-      wheelScale.set(withSpring(1, MOTION.spring))
+  const transition = useCallback(
+    (
+      scales: (typeof WHEEL_LEVEL_SCALE)[keyof typeof WHEEL_LEVEL_SCALE],
+      onMidpoint: () => void,
+      hapticFn?: () => void,
+    ) => {
+      runWheelExit(wheelOpacity, wheelScale, scales.exit, () => {
+        onMidpoint()
+        rotation.set(0)
+        resetActiveSegment()
+        hapticFn?.()
+        runWheelEnter(wheelOpacity, wheelScale, scales.enter)
+      })
     },
-    [wheelOpacity, wheelScale],
+    [wheelOpacity, wheelScale, rotation, resetActiveSegment],
   )
 
-  const applyDrillIn = useCallback(() => {
-    if (pendingDrillNode) drillIn(pendingDrillNode)
-    setPendingDrillNode(null)
-    rotation.set(0)
-    resetActiveSegment()
-    haptic.drill()
-    playEnterAnimation(0.82)
-  }, [pendingDrillNode, drillIn, rotation, resetActiveSegment, playEnterAnimation])
-
-  useEffect(() => {
-    if (!pendingDrillNode) return
-    wheelOpacity.set(
-      withTiming(0, { duration: MOTION.transitionOutMs }, () => {
-        scheduleOnRN(applyDrillIn)
-      }),
-    )
-    wheelScale.set(withTiming(1.14, { duration: MOTION.transitionOutMs }))
-  }, [pendingDrillNode, applyDrillIn, wheelOpacity, wheelScale])
-
-  const applyBack = useCallback(() => {
-    if (pendingBackIdx !== null) navigateBack(pendingBackIdx)
-    setPendingBackIdx(null)
-    rotation.set(0)
-    resetActiveSegment()
-    haptic.drill()
-    playEnterAnimation(1.16)
-  }, [pendingBackIdx, navigateBack, rotation, resetActiveSegment, playEnterAnimation])
-
-  useEffect(() => {
-    if (pendingBackIdx === null) return
-    wheelOpacity.set(
-      withTiming(0, { duration: MOTION.transitionOutMs }, () => {
-        scheduleOnRN(applyBack)
-      }),
-    )
-    wheelScale.set(withTiming(0.86, { duration: MOTION.transitionOutMs }))
-  }, [pendingBackIdx, applyBack, wheelOpacity, wheelScale])
-
-  const requestDrillIn = useCallback((node: FlavorNode) => {
-    setPendingDrillNode(node)
-  }, [])
+  const requestDrillIn = useCallback(
+    (node: FlavorNode) => transition(WHEEL_LEVEL_SCALE.drill, () => drillIn(node), haptic.drill),
+    [transition, drillIn],
+  )
 
   const requestNavigateBack = useCallback(
-    (index: number) => {
-      const doFadeIn = () => {
-        navigateBack(index)
-        resetActiveSegment()
-        rotation.set(0)
-        haptic.drill()
-        playEnterAnimation(1.12)
-      }
-
-      wheelOpacity.set(
-        withTiming(0, { duration: MOTION.transitionOutMs }, () => {
-          scheduleOnRN(doFadeIn)
-        }),
-      )
-      wheelScale.set(withTiming(0.88, { duration: MOTION.transitionOutMs }))
-    },
-    [navigateBack, resetActiveSegment, rotation, wheelOpacity, wheelScale, playEnterAnimation],
+    (index: number) => transition(WHEEL_LEVEL_SCALE.back, () => navigateBack(index), haptic.back),
+    [transition, navigateBack],
   )
 
-  const playLeafAcknowledgement = useCallback(() => {
-    wheelOpacity.set(
-      withTiming(0.35, { duration: 100 }, () => {
-        wheelOpacity.set(withTiming(1, { duration: MOTION.fadeMs }))
-      }),
-    )
-  }, [wheelOpacity])
+  const requestResetToRoot = useCallback(
+    (options?: { haptic?: boolean }) =>
+      transition(
+        WHEEL_LEVEL_SCALE.back,
+        () => navigateBack(-1),
+        options?.haptic !== false ? haptic.back : undefined,
+      ),
+    [transition, navigateBack],
+  )
 
-  return {
-    wheelOpacity,
-    wheelScale,
-    requestDrillIn,
-    requestNavigateBack,
-    playLeafAcknowledgement,
-  }
+  return { wheelOpacity, wheelScale, requestDrillIn, requestNavigateBack, requestResetToRoot }
 }

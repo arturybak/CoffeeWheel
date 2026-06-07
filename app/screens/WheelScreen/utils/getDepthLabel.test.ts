@@ -1,15 +1,15 @@
-import { getDepthLabel } from "./getDepthLabel"
+import { getDepthLabelTx } from "./getDepthLabel"
 
-describe("getDepthLabel", () => {
-  it("returns Broad at root", () => {
-    expect(getDepthLabel(0, false)).toBe("Broad")
+describe("getDepthLabelTx", () => {
+  it("returns broad at root", () => {
+    expect(getDepthLabelTx(0, false)).toBe("wheelScreen:depthBroad")
   })
 
-  it("returns Narrowing at mid depth", () => {
-    expect(getDepthLabel(2, false)).toBe("Narrowing")
+  it("returns narrowing at mid depth", () => {
+    expect(getDepthLabelTx(2, false)).toBe("wheelScreen:depthNarrowing")
   })
 
-  it("returns Specific at leaf", () => {
-    expect(getDepthLabel(3, true)).toBe("Specific")
+  it("returns specific on a leaf", () => {
+    expect(getDepthLabelTx(3, true)).toBe("wheelScreen:depthSpecific")
   })
 })

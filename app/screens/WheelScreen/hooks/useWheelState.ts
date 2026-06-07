@@ -8,7 +8,6 @@ export interface WheelStateReturn {
   drillIn: (node: FlavorNode) => void
   navigateBack: (index: number) => void
   isLeaf: (node: FlavorNode) => boolean
-  canGoBack: boolean
 }
 
 export function useWheelState(): WheelStateReturn {
@@ -29,12 +28,5 @@ export function useWheelState(): WheelStateReturn {
 
   const isLeaf = (node: FlavorNode) => !node.children || node.children.length === 0
 
-  return {
-    activePath,
-    currentItems,
-    drillIn,
-    navigateBack,
-    isLeaf,
-    canGoBack: activePath.length > 0,
-  }
+  return { activePath, currentItems, drillIn, navigateBack, isLeaf }
 }

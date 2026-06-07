@@ -21,7 +21,7 @@ export function SaveToast({ message, bottomInset }: SaveToastProps) {
   return (
     <Animated.View
       entering={FadeInDown.duration(MOTION.heroEnterMs)}
-      exiting={FadeOut.duration(MOTION.transitionOutMs)}
+      exiting={FadeOut.duration(MOTION.toastOutMs)}
       pointerEvents="none"
       style={[styles.wrapper, { bottom: bottomInset + spacing.md }, themed($toast)]}
     >

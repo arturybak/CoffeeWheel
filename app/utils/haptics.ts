@@ -10,8 +10,11 @@ async function run(fn: () => Promise<void>) {
   }
 }
 
+const lightImpact = () => run(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light))
+
 export const haptic = {
-  snap: () => run(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)),
+  snap: lightImpact,
+  back: lightImpact,
   drill: () => run(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)),
   save: () => run(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)),
 }

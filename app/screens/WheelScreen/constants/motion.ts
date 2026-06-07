@@ -1,8 +1,14 @@
 export const MOTION = {
-  transitionOutMs: 160,
-  transitionInMs: 280,
-  fadeMs: 220,
-  spring: { damping: 18, stiffness: 180 },
-  snapSpring: { damping: 24, stiffness: 200, mass: 0.8 },
+  spring: { damping: 20, stiffness: 200 },
   heroEnterMs: 220,
+  toastOutMs: 160,
+  savePulseScale: 1.07,
+  wheelOutMs: 100,
+  wheelInMs: 180,
+  wheelSnapSpring: { damping: 32, stiffness: 150, mass: 0.9 },
+} as const
+
+export const WHEEL_LEVEL_SCALE = {
+  drill: { exit: 1.06, enter: 0.94 },
+  back: { exit: 0.94, enter: 1.04 },
 } as const

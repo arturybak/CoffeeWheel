@@ -13,10 +13,12 @@ export interface SavedSession {
 export function usePracticeSession() {
   const [sessions, setSessions] = useState<SavedSession[]>([])
   const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const [savePulse, setSavePulse] = useState(0)
 
   const saveSession = useCallback((path: TastingPath) => {
     setSessions((prev) => [...prev, { id: `${Date.now()}`, path, savedAt: Date.now() }])
     setToastMessage(path.summary)
+    setSavePulse((n) => n + 1)
   }, [])
 
   useEffect(() => {
@@ -25,5 +27,5 @@ export function usePracticeSession() {
     return () => clearTimeout(timer)
   }, [toastMessage])
 
-  return { sessions, toastMessage, saveSession }
+  return { sessions, toastMessage, saveSession, savePulse }
 }
