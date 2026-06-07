@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react-native"
 
 import type { FlavorNode } from "@/data/flavorWheel"
 
-import { TOAST_VISIBLE_MS, usePracticeSession } from "./usePracticeSession"
+import { usePracticeSession } from "./usePracticeSession"
 
 const node = (id: string, label: string): FlavorNode => ({
   id,
@@ -11,15 +11,7 @@ const node = (id: string, label: string): FlavorNode => ({
 })
 
 describe("usePracticeSession", () => {
-  beforeEach(() => {
-    jest.useFakeTimers()
-  })
-
-  afterEach(() => {
-    jest.useRealTimers()
-  })
-
-  it("stores a saved tasting path and exposes toast message", () => {
+  it("stores a saved tasting path and exposes latestSession", () => {
     const { result } = renderHook(() => usePracticeSession())
 
     act(() => {
@@ -31,11 +23,11 @@ describe("usePracticeSession", () => {
     })
 
     expect(result.current.sessions).toHaveLength(1)
-    expect(result.current.sessions[0].path.summary).toBe("Fruity")
-    expect(result.current.toastMessage).toBe("Fruity")
+    expect(result.current.latestSession?.path.summary).toBe("Fruity")
+    expect(result.current.savePulse).toBe(1)
   })
 
-  it("clears toast message after TOAST_VISIBLE_MS", () => {
+  it("updates latestSession on subsequent saves", () => {
     const { result } = renderHook(() => usePracticeSession())
 
     act(() => {
@@ -47,9 +39,15 @@ describe("usePracticeSession", () => {
     })
 
     act(() => {
-      jest.advanceTimersByTime(TOAST_VISIBLE_MS)
+      result.current.saveSession({
+        nodes: [node("fruity", "Fruity"), node("berry", "Berry")],
+        labels: ["Fruity", "Berry"],
+        summary: "Fruity · Berry",
+      })
     })
 
-    expect(result.current.toastMessage).toBeNull()
+    expect(result.current.sessions).toHaveLength(2)
+    expect(result.current.latestSession?.path.summary).toBe("Fruity · Berry")
+    expect(result.current.savePulse).toBe(2)
   })
 })

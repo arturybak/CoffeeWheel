@@ -28,7 +28,7 @@ const fr: Translations = {
     depthSpecific: "Spécifique",
     goDeeper: "Approfondir",
     saveToSession: "Enregistrer dans la session",
-    savedToast: "Enregistré {{path}}",
+    lastSession: "Dernière session",
   },
 }
 

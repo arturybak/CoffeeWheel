@@ -1,0 +1,2 @@
+export const PATH_GRADIENT_TRACK_HEIGHT = 10
+export const PATH_GRADIENT_TRACK_RADIUS = 5

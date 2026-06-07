@@ -11,7 +11,7 @@ import { haptic } from "@/utils/haptics"
 import { FlavorHero } from "./components/FlavorHero"
 import { FlavorWheel } from "./components/FlavorWheel"
 import { PathGradientBar } from "./components/PathGradientBar"
-import { SaveToast } from "./components/SaveToast"
+import { SessionStrip } from "./components/SessionStrip"
 import { WHEEL_CONFIG } from "./constants/layout"
 import { usePracticeSession } from "./hooks/usePracticeSession"
 import { useWheelGesture } from "./hooks/useWheelGesture"
@@ -25,7 +25,7 @@ export function WheelScreen() {
   const { themed } = useAppTheme()
 
   const { activePath, currentItems, drillIn, navigateBack, isLeaf } = useWheelState()
-  const { saveSession, savePulse, toastMessage } = usePracticeSession()
+  const { saveSession, savePulse, latestSession } = usePracticeSession()
   const gestureHook = useWheelGesture(currentItems.length)
   const { rotation, activeIndex, isDragging } = gestureHook
 
@@ -55,6 +55,8 @@ export function WheelScreen() {
 
   const activeNode = currentItems[activeSegmentIndex] ?? null
   const pathColors = useMemo(() => activePath.map((n) => n.color), [activePath])
+  const heroBottom =
+    insets.bottom + WHEEL_CONFIG.heroPaddingBottom + WHEEL_CONFIG.sessionStripHeight
 
   const handleGoDeeper = useCallback(() => {
     const node = currentItems[activeSegmentIndex]
@@ -124,7 +126,7 @@ export function WheelScreen() {
           style={[
             styles.heroAnchor,
             {
-              bottom: insets.bottom + WHEEL_CONFIG.heroPaddingBottom,
+              bottom: heroBottom,
               left: WHEEL_CONFIG.heroMinLeft,
               right: WHEEL_CONFIG.heroPaddingH,
             },
@@ -143,7 +145,9 @@ export function WheelScreen() {
         </View>
       </View>
 
-      <SaveToast message={toastMessage} bottomInset={insets.bottom} />
+      <View style={styles.sessionAnchor} pointerEvents="box-none">
+        <SessionStrip session={latestSession} bottomInset={insets.bottom} />
+      </View>
     </View>
   )
 }
@@ -166,6 +170,13 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 0,
     zIndex: 10,
+  },
+  sessionAnchor: {
+    bottom: 0,
+    left: 0,
+    position: "absolute",
+    right: 0,
+    zIndex: 5,
   },
   wheelSlot: {
     left: 0,

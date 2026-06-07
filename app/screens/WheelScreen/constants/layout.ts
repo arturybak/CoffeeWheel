@@ -17,6 +17,8 @@ const WHEEL_MAX_HEIGHT_RATIO = 0.5
 const HERO_MIN_LEFT_RATIO = 0.34
 
 const PATH_BAR_HEIGHT = 72
+/** Bottom session strip — label, separator, gradient row (safe area added in screen). */
+const SESSION_STRIP_HEIGHT = 76
 /** Gap between content top and wheel arc — keeps the top visible without rigid vertical bands. */
 const WHEEL_TOP_INSET = spacing.sm
 /** Nudge center down so the wheel can overlap the hero vertically while staying clear on x. */
@@ -51,6 +53,7 @@ export const WHEEL_CONFIG = {
   wheelCanvasTop,
   wheelCanvasHeight,
   pathBarHeight: PATH_BAR_HEIGHT,
+  sessionStripHeight: SESSION_STRIP_HEIGHT,
   heroPaddingH: spacing.lg,
   heroPaddingBottom: spacing.lg,
   heroMinLeft: SCREEN_WIDTH * HERO_MIN_LEFT_RATIO,

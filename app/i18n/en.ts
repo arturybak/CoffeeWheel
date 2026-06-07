@@ -25,7 +25,7 @@ const en = {
     depthSpecific: "Specific",
     goDeeper: "Go deeper",
     saveToSession: "Save to session",
-    savedToast: "Saved {{path}}",
+    lastSession: "Last session",
   },
 }
 

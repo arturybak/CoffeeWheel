@@ -1,5 +1,4 @@
-import { Pressable, StyleSheet, TextStyle, View } from "react-native"
-import { LinearGradient } from "expo-linear-gradient"
+import { StyleSheet, TextStyle, View } from "react-native"
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated"
 
 import { PressableIcon } from "@/components/Icon"
@@ -10,8 +9,9 @@ import { useAppTheme } from "@/theme/context"
 import { spacing } from "@/theme/spacing"
 import type { ThemedStyle } from "@/theme/types"
 
+import { FlavorPathLabels } from "./FlavorPathLabels"
+import { PathGradientTrack } from "./PathGradientTrack"
 import { WHEEL_CONFIG } from "../constants/layout"
-import { buildPathGradientColors } from "../utils/buildPathGradientColors"
 
 interface PathGradientBarProps {
   path: FlavorNode[]
@@ -19,10 +19,11 @@ interface PathGradientBarProps {
   onNavigateBack: (index: number) => void
 }
 
+const BACK_ICON_SIZE = 22
+
 export function PathGradientBar({ path, wheelOpacity, onNavigateBack }: PathGradientBarProps) {
   const { themed, theme } = useAppTheme()
   const isEmpty = path.length === 0
-  const gradientColors = buildPathGradientColors(path, theme.colors.pathTrack)
 
   const fadeStyle = useAnimatedStyle(() => ({ opacity: wheelOpacity.get() }))
 
@@ -46,39 +47,11 @@ export function PathGradientBar({ path, wheelOpacity, onNavigateBack }: PathGrad
               onPress={() => onNavigateBack(path.length - 2)}
               size={BACK_ICON_SIZE}
             />
-
-            <View style={styles.gradientWrap}>
-              <LinearGradient
-                colors={gradientColors}
-                end={{ x: 1, y: 0.5 }}
-                start={{ x: 0, y: 0.5 }}
-                style={styles.gradientTrack}
-              />
-            </View>
+            <PathGradientTrack nodes={path} />
           </View>
 
           <View style={styles.labelRow}>
-            {path.map((node, index) => {
-              const isLast = index === path.length - 1
-              return (
-                <View key={node.id} style={styles.labelSegment}>
-                  <Pressable
-                    disabled={isLast}
-                    onPress={() => onNavigateBack(index)}
-                    style={styles.labelPressable}
-                  >
-                    <Text
-                      text={node.label}
-                      size="xxs"
-                      weight="medium"
-                      style={[{ color: node.color }, isLast && themed($pathLabelActive)]}
-                      numberOfLines={1}
-                    />
-                  </Pressable>
-                  {!isLast && <Text text=" / " size="xxs" style={themed($separator)} />}
-                </View>
-              )
-            })}
+            <FlavorPathLabels nodes={path} onSegmentPress={onNavigateBack} />
           </View>
         </>
       )}
@@ -93,16 +66,6 @@ const $title: ThemedStyle<TextStyle> = (theme) => ({
 const $subtitle: ThemedStyle<TextStyle> = (theme) => ({
   color: theme.colors.textDim,
 })
-
-const $pathLabelActive: ThemedStyle<TextStyle> = (theme) => ({
-  color: theme.colors.text,
-})
-
-const $separator: ThemedStyle<TextStyle> = (theme) => ({
-  color: theme.colors.textDim,
-})
-
-const BACK_ICON_SIZE = 22
 
 const styles = StyleSheet.create({
   backButton: {
@@ -122,25 +85,8 @@ const styles = StyleSheet.create({
     minHeight: WHEEL_CONFIG.pathBarHeight,
     paddingHorizontal: spacing.lg,
   },
-  gradientTrack: {
-    borderRadius: 5,
-    height: 10,
-  },
-  gradientWrap: {
-    flex: 1,
-  },
-  labelPressable: {
-    alignItems: "center",
-    flexDirection: "row",
-  },
   labelRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    paddingLeft: BACK_ICON_SIZE + 10,
-  },
-  labelSegment: {
-    alignItems: "center",
-    flexDirection: "row",
+    paddingLeft: BACK_ICON_SIZE + spacing.xs + 2,
   },
   subtitle: {
     marginTop: spacing.xxs,
