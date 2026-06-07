@@ -2,8 +2,10 @@ import { Pressable, StyleSheet, TextStyle, View } from "react-native"
 import { LinearGradient } from "expo-linear-gradient"
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated"
 
+import { PressableIcon } from "@/components/Icon"
 import { Text } from "@/components/Text"
 import type { FlavorNode } from "@/data/flavorWheel"
+import { translate } from "@/i18n/translate"
 import { useAppTheme } from "@/theme/context"
 import { spacing } from "@/theme/spacing"
 import type { ThemedStyle } from "@/theme/types"
@@ -29,16 +31,35 @@ export function PathGradientBar({ path, onNavigateBack }: PathGradientBarProps) 
     )
   }
 
+  const goUpOneLevel = () => onNavigateBack(path.length - 2)
+
   return (
     <View style={styles.container}>
-      <Animated.View entering={FadeIn.duration(220)} exiting={FadeOut.duration(160)}>
-        <LinearGradient
-          colors={gradientColors}
-          end={{ x: 1, y: 0.5 }}
-          start={{ x: 0, y: 0.5 }}
-          style={styles.gradientTrack}
+      <View style={styles.barRow}>
+        <PressableIcon
+          accessibilityLabel={translate("common:back")}
+          accessibilityRole="button"
+          color={theme.colors.textDim}
+          containerStyle={styles.backButton}
+          hitSlop={spacing.xs}
+          icon="back"
+          onPress={goUpOneLevel}
+          size={BACK_ICON_SIZE}
         />
-      </Animated.View>
+
+        <Animated.View
+          entering={FadeIn.duration(220)}
+          exiting={FadeOut.duration(160)}
+          style={styles.gradientWrap}
+        >
+          <LinearGradient
+            colors={gradientColors}
+            end={{ x: 1, y: 0.5 }}
+            start={{ x: 0, y: 0.5 }}
+            style={styles.gradientTrack}
+          />
+        </Animated.View>
+      </View>
 
       <View style={styles.labelRow}>
         {path.map((node, index) => {
@@ -83,7 +104,17 @@ const $separator: ThemedStyle<TextStyle> = (theme) => ({
   color: theme.colors.textDim,
 })
 
+const BACK_ICON_SIZE = 22
+
 const styles = StyleSheet.create({
+  backButton: {
+    marginRight: spacing.xs,
+  },
+  barRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    marginTop: spacing.xs,
+  },
   container: {
     paddingBottom: spacing.xs,
     paddingHorizontal: spacing.lg,
@@ -97,6 +128,9 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     height: 10,
   },
+  gradientWrap: {
+    flex: 1,
+  },
   labelPressable: {
     alignItems: "center",
     flexDirection: "row",
@@ -104,7 +138,7 @@ const styles = StyleSheet.create({
   labelRow: {
     flexDirection: "row",
     flexWrap: "wrap",
-    marginTop: spacing.sm,
+    paddingLeft: BACK_ICON_SIZE + 10,
   },
   labelSegment: {
     alignItems: "center",
