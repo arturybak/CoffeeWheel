@@ -5,70 +5,88 @@ import { scheduleOnRN } from "react-native-worklets"
 
 import { haptic } from "@/utils/haptics"
 
+import { WHEEL_CONFIG } from "../constants/layout"
 import { MOTION } from "../constants/motion"
+import {
+  activeIndexFromRotation,
+  nearestSnapRotation,
+  rotationToSelectSegment,
+  segmentIndexAtPoint,
+} from "../utils/wheelSegmentHitTest"
 
 const DRAG_SCALE = 0.009
+
+const { wheelCx, wheelCenterY, wheelInnerR, wheelOuterR } = WHEEL_CONFIG
+
+function fireSnapHaptic() {
+  "worklet"
+  scheduleOnRN(haptic.snap)
+}
 
 export interface WheelGestureReturn {
   rotation: ReturnType<typeof useSharedValue<number>>
   activeIndex: ReturnType<typeof useDerivedValue<number>>
   isDragging: ReturnType<typeof useSharedValue<boolean>>
-  gesture: ReturnType<typeof Gesture.Pan>
+  gesture: ReturnType<typeof Gesture.Exclusive>
 }
 
 export function useWheelGesture(itemCount: number): WheelGestureReturn {
   const rotation = useSharedValue(0)
   const isDragging = useSharedValue(false)
-
-  // Keep itemCount accessible on the UI thread without recreating the gesture
   const segCount = useSharedValue(itemCount)
-  // Track rotation at gesture start for cumulative translationY offset
   const rotationAtStart = useSharedValue(0)
 
   useEffect(() => {
     segCount.set(itemCount)
-    // Snap to nearest segment for the new item count
-    const n = itemCount
-    if (n > 0) {
-      const segAngle = (2 * Math.PI) / n
-      const nearest = Math.round(rotation.get() / segAngle)
-      rotation.set(withSpring(nearest * segAngle, MOTION.snapSpring))
+    if (itemCount > 0) {
+      rotation.set(withSpring(nearestSnapRotation(rotation.get(), itemCount), MOTION.snapSpring))
     }
   }, [itemCount, rotation, segCount])
 
-  const gesture = useMemo(
-    () =>
-      Gesture.Pan()
-        .onBegin(() => {
-          isDragging.set(true)
-          rotationAtStart.set(rotation.get())
-        })
-        .onUpdate((e) => {
-          // translationY is cumulative from gesture start
-          // Drag up (negative Y) = clockwise rotation = higher rotation value
-          rotation.set(rotationAtStart.get() + e.translationY * DRAG_SCALE)
-        })
-        .onEnd(() => {
-          isDragging.set(false)
-          const n = segCount.get()
-          if (n === 0) return
-          const segAngle = (2 * Math.PI) / n
-          const nearest = Math.round(rotation.get() / segAngle)
-          rotation.set(withSpring(nearest * segAngle, MOTION.snapSpring))
-          scheduleOnRN(haptic.snap)
-        }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [rotation, rotationAtStart, segCount, isDragging],
-  )
+  const gesture = useMemo(() => {
+    const pan = Gesture.Pan()
+      .onBegin(() => {
+        isDragging.set(true)
+        rotationAtStart.set(rotation.get())
+      })
+      .onUpdate((e) => {
+        rotation.set(rotationAtStart.get() + e.translationY * DRAG_SCALE)
+      })
+      .onEnd(() => {
+        isDragging.set(false)
+        const n = segCount.get()
+        if (n === 0) return
+        rotation.set(withSpring(nearestSnapRotation(rotation.get(), n), MOTION.snapSpring))
+        fireSnapHaptic()
+      })
 
-  // Segment index currently at 3 o'clock (the rightmost visible position)
-  const activeIndex = useDerivedValue(() => {
-    const n = segCount.get()
-    if (n === 0) return 0
-    const segAngle = (2 * Math.PI) / n
-    const raw = Math.round(-rotation.get() / segAngle)
-    return ((raw % n) + n) % n
-  })
+    const tap = Gesture.Tap().onEnd((e) => {
+      const n = segCount.get()
+      if (n === 0) return
+
+      const tappedIndex = segmentIndexAtPoint(
+        e.x,
+        e.y,
+        wheelCx,
+        wheelCenterY,
+        wheelInnerR,
+        wheelOuterR,
+        rotation.get(),
+        n,
+      )
+      if (tappedIndex === null) return
+
+      const targetRotation = rotationToSelectSegment(rotation.get(), tappedIndex, n)
+      if (targetRotation === null) return
+
+      rotation.set(withSpring(targetRotation, MOTION.snapSpring))
+      fireSnapHaptic()
+    })
+
+    return Gesture.Exclusive(pan, tap)
+  }, [isDragging, rotation, rotationAtStart, segCount])
+
+  const activeIndex = useDerivedValue(() => activeIndexFromRotation(rotation.get(), segCount.get()))
 
   return { rotation, activeIndex, isDragging, gesture }
 }
