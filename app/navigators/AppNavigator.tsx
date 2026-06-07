@@ -24,7 +24,7 @@ const AppStack = () => {
         headerShown: false,
         navigationBarColor: colors.background,
         contentStyle: {
-          backgroundColor: "#F4F2F1",
+          backgroundColor: colors.background,
         },
       }}
     >

@@ -1,26 +1,30 @@
 import { useCallback, useMemo, useState } from "react"
-import { StyleSheet, View } from "react-native"
+import { StyleSheet, View, type ViewStyle } from "react-native"
 import { useAnimatedReaction } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { scheduleOnRN } from "react-native-worklets"
 
-import { BreadcrumbBar } from "./components/BreadcrumbBar"
+import { useAppTheme } from "@/theme/context"
+import type { ThemedStyle } from "@/theme/types"
+import { haptic } from "@/utils/haptics"
+
+import { FlavorHero } from "./components/FlavorHero"
 import { FlavorWheel } from "./components/FlavorWheel"
-import { SelectionPanel } from "./components/SelectionPanel"
-import { WHEEL_CONFIG, SCREEN } from "./constants/layout"
+import { PathGradientBar } from "./components/PathGradientBar"
+import { SaveToast } from "./components/SaveToast"
+import { WHEEL_CONFIG } from "./constants/layout"
+import { usePracticeSession } from "./hooks/usePracticeSession"
 import { useWheelGesture } from "./hooks/useWheelGesture"
 import { useWheelState } from "./hooks/useWheelState"
 import { useWheelTransitions } from "./hooks/useWheelTransitions"
-
-const BG_LIGHT = "#F4F2F1"
+import { buildTastingPath } from "./utils/buildTastingPath"
 
 export function WheelScreen() {
   const insets = useSafeAreaInsets()
-
-  const contentTop = insets.top + WHEEL_CONFIG.pathBarHeight
-  const wheelCY = contentTop + (SCREEN.height - contentTop) * 0.5
+  const { themed } = useAppTheme()
 
   const { activePath, currentItems, drillIn, navigateBack, isLeaf } = useWheelState()
+  const { saveSession, toastMessage } = usePracticeSession()
   const gestureHook = useWheelGesture(currentItems.length)
   const { rotation, activeIndex, isDragging } = gestureHook
 
@@ -61,71 +65,105 @@ export function WheelScreen() {
     [isDragging],
   )
 
-  const handleSelect = useCallback(() => {
-    const node = currentItems[activeSegmentIndex]
-    if (!node) return
-
-    if (isLeaf(node)) {
-      playLeafAcknowledgement()
-      return
-    }
-
-    requestDrillIn(node)
-  }, [currentItems, activeSegmentIndex, isLeaf, playLeafAcknowledgement, requestDrillIn])
-
   const activeNode = currentItems[activeSegmentIndex] ?? null
   const pathColors = useMemo(() => activePath.map((n) => n.color), [activePath])
 
+  const handleGoDeeper = useCallback(() => {
+    const node = currentItems[activeSegmentIndex]
+    if (!node || isLeaf(node)) return
+    requestDrillIn(node)
+  }, [currentItems, activeSegmentIndex, isLeaf, requestDrillIn])
+
+  const handleSave = useCallback(() => {
+    if (!activeNode) return
+    const path = buildTastingPath(activePath, activeNode)
+    saveSession(path)
+    haptic.save()
+    playLeafAcknowledgement()
+  }, [activeNode, activePath, saveSession, playLeafAcknowledgement])
+
   return (
-    <View style={styles.root}>
-      <FlavorWheel
-        items={currentItems}
-        outerR={WHEEL_CONFIG.wheelOuterR}
-        innerR={WHEEL_CONFIG.wheelInnerR}
-        cx={WHEEL_CONFIG.wheelCx}
-        cy={wheelCY}
-        activeSegmentIndex={activeSegmentIndex}
-        pathColors={pathColors}
-        wheelOpacity={wheelOpacity}
-        wheelScale={wheelScale}
-        gestureHook={gestureHook}
-      />
-
-      <View style={[styles.topBar, { paddingTop: insets.top }]}>
-        <BreadcrumbBar path={activePath} onNavigateBack={requestNavigateBack} />
+    <View style={themed($root)}>
+      <View style={{ paddingTop: insets.top }}>
+        <PathGradientBar path={activePath} onNavigateBack={requestNavigateBack} />
       </View>
 
-      <View
-        style={[styles.panelWrapper, { bottom: Math.max(insets.bottom + 24, 40) }]}
-        pointerEvents="box-none"
-      >
-        <SelectionPanel
-          node={activeNode}
-          isLeaf={activeNode ? isLeaf(activeNode) : false}
-          isDragging={isDraggingJS}
-          onSelect={handleSelect}
-        />
+      <View style={styles.contentArea}>
+        <View
+          style={[
+            styles.wheelSlot,
+            {
+              height: WHEEL_CONFIG.wheelCanvasHeight,
+              width: WHEEL_CONFIG.wheelOuterR + 30,
+            },
+          ]}
+          pointerEvents="box-none"
+        >
+          <FlavorWheel
+            items={currentItems}
+            outerR={WHEEL_CONFIG.wheelOuterR}
+            innerR={WHEEL_CONFIG.wheelInnerR}
+            cx={WHEEL_CONFIG.wheelCx}
+            cy={WHEEL_CONFIG.wheelCenterY}
+            canvasHeight={WHEEL_CONFIG.wheelCanvasHeight}
+            activeSegmentIndex={activeSegmentIndex}
+            pathColors={pathColors}
+            wheelOpacity={wheelOpacity}
+            wheelScale={wheelScale}
+            gestureHook={gestureHook}
+          />
+        </View>
+
+        <View
+          style={[
+            styles.heroAnchor,
+            {
+              bottom: insets.bottom + WHEEL_CONFIG.heroPaddingBottom,
+              left: WHEEL_CONFIG.heroMinLeft,
+              right: WHEEL_CONFIG.heroPaddingH,
+            },
+          ]}
+          pointerEvents="box-none"
+        >
+          <FlavorHero
+            node={activeNode}
+            pathDepth={activePath.length}
+            isLeaf={activeNode ? isLeaf(activeNode) : false}
+            isDragging={isDraggingJS}
+            onGoDeeper={handleGoDeeper}
+            onSave={handleSave}
+          />
+        </View>
       </View>
+
+      <SaveToast message={toastMessage} bottomInset={insets.bottom} />
     </View>
   )
 }
 
+const $root: ThemedStyle<ViewStyle> = (theme) => ({
+  backgroundColor: theme.colors.background,
+  flex: 1,
+})
+
 const styles = StyleSheet.create({
-  panelWrapper: {
+  contentArea: {
+    flex: 1,
+    minHeight: 0,
+    overflow: "visible",
+    position: "relative",
+  },
+  heroAnchor: {
+    justifyContent: "flex-end",
     pointerEvents: "box-none",
     position: "absolute",
-    right: 14,
-    zIndex: 10,
-  },
-  root: {
-    backgroundColor: BG_LIGHT,
-    flex: 1,
-  },
-  topBar: {
-    left: 0,
-    position: "absolute",
-    right: 0,
     top: 0,
     zIndex: 10,
+  },
+  wheelSlot: {
+    left: 0,
+    position: "absolute",
+    top: 0,
+    zIndex: 1,
   },
 })

@@ -16,7 +16,7 @@ import { spacing } from "@/theme/spacing"
 import type { ThemedStyle } from "@/theme/types"
 import { wheelReadableText } from "@/theme/wheelContrast"
 
-import { WHEEL_CONFIG } from "../constants/layout"
+import { SCREEN, WHEEL_CONFIG } from "../constants/layout"
 import { MOTION } from "../constants/motion"
 
 interface FlavorHeroProps {
@@ -85,7 +85,12 @@ export function FlavorHero({
         style={themed($depthLabel)}
       />
 
-      <Text text={node.label} preset="heading" style={{ color: node.color }} numberOfLines={3} />
+      <Text
+        text={node.label}
+        preset="heading"
+        style={[styles.flavorName, { color: node.color }]}
+        numberOfLines={3}
+      />
 
       {!isLeaf && (
         <AnimatedPressable
@@ -118,6 +123,7 @@ export function FlavorHero({
 const $depthLabel: ThemedStyle<TextStyle> = (theme) => ({
   color: theme.colors.textDim,
   letterSpacing: 0.6,
+  textAlign: "right",
   textTransform: "uppercase",
 })
 
@@ -131,20 +137,24 @@ const $secondaryButtonText: ThemedStyle<TextStyle> = (theme) => ({
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    alignItems: "flex-end",
+    alignSelf: "flex-end",
     gap: spacing.md,
-    justifyContent: "center",
-    paddingRight: WHEEL_CONFIG.heroPaddingH,
-    paddingTop: WHEEL_CONFIG.heroPaddingTop,
+    maxWidth: SCREEN.width - WHEEL_CONFIG.heroMinLeft - WHEEL_CONFIG.heroPaddingH,
+  },
+  flavorName: {
+    textAlign: "right",
   },
   primaryButton: {
     alignItems: "center",
+    alignSelf: "stretch",
     borderRadius: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
   secondaryButton: {
     alignItems: "center",
+    alignSelf: "stretch",
     borderRadius: spacing.sm,
     borderWidth: 1,
     paddingHorizontal: spacing.md,

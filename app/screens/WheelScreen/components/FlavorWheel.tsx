@@ -32,6 +32,7 @@ interface FlavorWheelProps {
   innerR: number
   cx: number
   cy: number
+  canvasHeight: number
   activeSegmentIndex: number
   pathColors: string[]
   wheelOpacity: SharedValue<number>
@@ -73,6 +74,7 @@ export function FlavorWheel({
   innerR,
   cx,
   cy,
+  canvasHeight,
   activeSegmentIndex,
   pathColors,
   wheelOpacity,
@@ -119,17 +121,16 @@ export function FlavorWheel({
   const scaleTransform = useDerivedValue<Transforms3d>(() => [{ scale: wheelScale.get() }])
 
   const canvasWidth = outerR + 30
-  const canvasHeight = cy * 2
 
   return (
     <GestureDetector gesture={gesture}>
       <Canvas style={[styles.canvas, { width: canvasWidth, height: canvasHeight }]}>
         {/* Subtle path-history color wash emanating from the wheel center */}
         {pathColors.length > 0 && (
-          <Circle cx={cx} cy={cy} r={outerR * 1.3}>
+          <Circle cx={cx} cy={cy} r={outerR * 1.05}>
             <RadialGradient
               c={vec(cx, cy)}
-              r={outerR * 1.3}
+              r={outerR * 1.05}
               colors={gradientColors}
               positions={gradientPositions}
             />
