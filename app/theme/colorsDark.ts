@@ -52,4 +52,5 @@ export const colors = {
   errorBackground: palette.angry100,
   ink: palette.ink,
   surfaceWarm: palette.surfaceWarm,
+  pathTrack: palette.neutral300,
 } as const

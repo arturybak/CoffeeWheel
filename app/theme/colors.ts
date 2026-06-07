@@ -87,4 +87,8 @@ export const colors = {
   errorBackground: palette.angry100,
   ink: palette.ink,
   surfaceWarm: palette.surfaceWarm,
+  /**
+   * Empty flavor-path gradient track before any picks.
+   */
+  pathTrack: palette.neutral300,
 } as const
