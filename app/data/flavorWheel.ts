@@ -11,6 +11,7 @@ export const flavorTree: FlavorNode[] = [
     label: "Floral",
     color: "#da1d25",
     children: [
+      { id: "floral-black-tea", label: "Black tea", color: "#7c444f" },
       {
         id: "floral-floral",
         label: "Floral",
@@ -149,7 +150,7 @@ export const flavorTree: FlavorNode[] = [
           { id: "other-papery-musty-musty-dusty", label: "Musty/Dusty", color: "#a48455" },
           { id: "other-papery-musty-musty-earthy", label: "Musty/Earthy", color: "#8b7549" },
           { id: "other-papery-musty-animalic", label: "Animalic", color: "#9d8065" },
-          { id: "other-papery-musty-meaty-brothy", label: "Meaty/Brothy", color: "#c17871" },
+          { id: "other-papery-musty-meaty-brothy", label: "Meaty brothy", color: "#c17871" },
           { id: "other-papery-musty-phenolic", label: "Phenolic", color: "#db7181" },
         ],
       },
@@ -183,7 +184,7 @@ export const flavorTree: FlavorNode[] = [
           { id: "roasted-burnt-acrid", label: "Acrid", color: "#b19a3b" },
           { id: "roasted-burnt-ashy", label: "Ashy", color: "#828a86" },
           { id: "roasted-burnt-smoky", label: "Smoky", color: "#665d4b" },
-          { id: "roasted-burnt-brown-roast", label: "Brown, Roast", color: "#815332" },
+          { id: "roasted-burnt-brown-roast", label: "Brown, roast", color: "#815332" },
         ],
       },
       {
@@ -262,12 +263,7 @@ export const flavorTree: FlavorNode[] = [
       { id: "sweet-vanilla", label: "Vanilla", color: "#f88b77" },
       { id: "sweet-vanillin", label: "Vanillin", color: "#f47872" },
       { id: "sweet-overall-sweet", label: "Overall sweet", color: "#e55269" },
-      {
-        id: "sweet-sweet-aromatics",
-        label: "Sweet Aromatics",
-        color: "#ad3e50",
-        children: [{ id: "sweet-sweet-aromatics-black-tea", label: "Black Tea", color: "#7c444f" }],
-      },
+      { id: "sweet-sweet-aromatics", label: "Sweet aromatics", color: "#ad3e50" },
     ],
   },
 ]
