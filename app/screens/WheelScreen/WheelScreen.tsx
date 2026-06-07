@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Dimensions, StyleSheet, View } from "react-native"
+import { StyleSheet, View } from "react-native"
 import {
   runOnJS,
   useAnimatedReaction,
@@ -14,15 +14,9 @@ import type { FlavorNode } from "@/data/flavorWheel"
 import { BreadcrumbBar } from "./components/BreadcrumbBar"
 import { FlavorWheel } from "./components/FlavorWheel"
 import { SelectionPanel } from "./components/SelectionPanel"
+import { WHEEL_CONFIG, SCREEN } from "./constants/layout"
 import { useWheelGesture } from "./hooks/useWheelGesture"
 import { useWheelState } from "./hooks/useWheelState"
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window")
-
-const WHEEL_OUTER_R = SCREEN_WIDTH * 0.84
-const WHEEL_INNER_R = SCREEN_WIDTH * 0.12
-const WHEEL_CX = 0
-const PATH_BAR_HEIGHT = 60
 
 const TRANSITION_OUT_MS = 160
 const TRANSITION_IN_MS = 280
@@ -33,8 +27,8 @@ export function WheelScreen() {
   const insets = useSafeAreaInsets()
 
   // Wheel center sits in the middle of the content area below the header
-  const contentTop = insets.top + PATH_BAR_HEIGHT
-  const wheelCY = contentTop + (SCREEN_HEIGHT - contentTop) * 0.5
+  const contentTop = insets.top + WHEEL_CONFIG.pathBarHeight
+  const wheelCY = contentTop + (SCREEN.height - contentTop) * 0.5
 
   const { activePath, currentItems, drillIn, navigateBack, isLeaf } = useWheelState()
   const gestureHook = useWheelGesture(currentItems.length)
@@ -158,9 +152,9 @@ export function WheelScreen() {
     <View style={styles.root}>
       <FlavorWheel
         items={currentItems}
-        outerR={WHEEL_OUTER_R}
-        innerR={WHEEL_INNER_R}
-        cx={WHEEL_CX}
+        outerR={WHEEL_CONFIG.wheelOuterR}
+        innerR={WHEEL_CONFIG.wheelInnerR}
+        cx={WHEEL_CONFIG.wheelCx}
         cy={wheelCY}
         activeSegmentIndex={activeSegmentIndex}
         pathColors={pathColors}

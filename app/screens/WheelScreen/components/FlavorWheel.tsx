@@ -174,7 +174,7 @@ export function FlavorWheel({
 
         {/* Fixed selection indicator at 3 o'clock */}
         <Line
-          p1={vec(outerR - 18, cy)}
+          p1={vec(innerR + (outerR - innerR) * 0.15, cy)}
           p2={vec(outerR + 6, cy)}
           color="rgba(40,25,15,0.55)"
           strokeWidth={2}
