@@ -1,9 +1,13 @@
 import { useEffect, useMemo } from "react"
 import { Gesture } from "react-native-gesture-handler"
 import { useDerivedValue, useSharedValue, withSpring } from "react-native-reanimated"
+import { scheduleOnRN } from "react-native-worklets"
+
+import { haptic } from "@/utils/haptics"
+
+import { MOTION } from "../constants/motion"
 
 const DRAG_SCALE = 0.009
-const SPRING_CONFIG = { damping: 24, stiffness: 200, mass: 0.8 }
 
 export interface WheelGestureReturn {
   rotation: ReturnType<typeof useSharedValue<number>>
@@ -28,7 +32,7 @@ export function useWheelGesture(itemCount: number): WheelGestureReturn {
     if (n > 0) {
       const segAngle = (2 * Math.PI) / n
       const nearest = Math.round(rotation.get() / segAngle)
-      rotation.set(withSpring(nearest * segAngle, SPRING_CONFIG))
+      rotation.set(withSpring(nearest * segAngle, MOTION.snapSpring))
     }
   }, [itemCount, rotation, segCount])
 
@@ -50,7 +54,8 @@ export function useWheelGesture(itemCount: number): WheelGestureReturn {
           if (n === 0) return
           const segAngle = (2 * Math.PI) / n
           const nearest = Math.round(rotation.get() / segAngle)
-          rotation.set(withSpring(nearest * segAngle, SPRING_CONFIG))
+          rotation.set(withSpring(nearest * segAngle, MOTION.snapSpring))
+          scheduleOnRN(haptic.snap)
         }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [rotation, rotationAtStart, segCount, isDragging],
