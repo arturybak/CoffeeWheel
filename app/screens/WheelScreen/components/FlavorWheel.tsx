@@ -22,6 +22,7 @@ import type { WheelGestureReturn } from "../hooks/useWheelGesture"
 
 const GAP_DEG = 0.25
 const LABEL_FONT_SIZE = 14
+const SELECTION_TICK_LENGTH = 12
 
 interface FlavorWheelProps {
   items: FlavorNode[]
@@ -172,15 +173,15 @@ export function FlavorWheel({
           </Group>
         </Group>
 
-        {/* Fixed selection indicator at 3 o'clock */}
+        {/* Fixed selection indicator at 3 o'clock — short tick on the outer edge */}
         <Line
-          p1={vec(innerR + (outerR - innerR) * 0.15, cy)}
-          p2={vec(outerR + 6, cy)}
+          p1={vec(outerR - SELECTION_TICK_LENGTH, cy)}
+          p2={vec(outerR + 4, cy)}
           color="rgba(40,25,15,0.55)"
           strokeWidth={2}
           style="stroke"
         />
-        <Circle cx={outerR + 11} cy={cy} r={4} color="rgba(40,25,15,0.6)" />
+        <Circle cx={outerR + 9} cy={cy} r={3.5} color="rgba(40,25,15,0.6)" />
       </Canvas>
     </GestureDetector>
   )

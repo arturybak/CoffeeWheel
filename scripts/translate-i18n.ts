@@ -121,7 +121,7 @@ async function translateBatch(
   const response = await fetch(getApiBaseUrl(apiKey), {
     method: "POST",
     headers: {
-      Authorization: `DeepL-Auth-Key ${apiKey}`,
+      "Authorization": `DeepL-Auth-Key ${apiKey}`,
       "Content-Type": "application/x-www-form-urlencoded",
     },
     body,
@@ -138,7 +138,11 @@ async function translateBatch(
   )
 }
 
-async function translateTexts(texts: string[], targetLang: string, apiKey: string): Promise<string[]> {
+async function translateTexts(
+  texts: string[],
+  targetLang: string,
+  apiKey: string,
+): Promise<string[]> {
   const translated: string[] = []
 
   for (let i = 0; i < texts.length; i += DEEPL_BATCH_SIZE) {
@@ -176,7 +180,9 @@ function formatObject(obj: Record<string, unknown>, indent: number): string {
     }
 
     if (value && typeof value === "object") {
-      lines.push(`${spaces}  ${key}: ${formatObject(value as Record<string, unknown>, indent + 2)},`)
+      lines.push(
+        `${spaces}  ${key}: ${formatObject(value as Record<string, unknown>, indent + 2)},`,
+      )
     }
   }
 

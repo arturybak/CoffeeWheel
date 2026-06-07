@@ -27,11 +27,7 @@ describe("buildPathGradientColors", () => {
   it("returns each path color for multi-step paths", () => {
     expect(
       buildPathGradientColors(
-        [
-          node("fruity", "#e04b30"),
-          node("berry", "#d11f41"),
-          node("blackberry", "#301314"),
-        ],
+        [node("fruity", "#e04b30"), node("berry", "#d11f41"), node("blackberry", "#301314")],
         colors.pathTrack,
       ),
     ).toEqual(["#e04b30", "#d11f41", "#301314"])

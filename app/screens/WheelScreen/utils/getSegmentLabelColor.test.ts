@@ -2,10 +2,7 @@ import { readableColor, transparentize } from "polished"
 
 import { wheelReadableText } from "@/theme/wheelContrast"
 
-import {
-  getSegmentLabelColor,
-  SEGMENT_LABEL_INACTIVE_FADE,
-} from "./getSegmentLabelColor"
+import { getSegmentLabelColor, SEGMENT_LABEL_INACTIVE_FADE } from "./getSegmentLabelColor"
 
 describe("getSegmentLabelColor", () => {
   it("uses readable dark text on light segments", () => {
