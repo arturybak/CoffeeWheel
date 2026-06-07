@@ -6,12 +6,6 @@ const pl: Translations = {
     back: "Powrót",
     ok: "OK!",
   },
-  welcomeScreen: {
-    postscript:
-      "psst  — Twoja aplikacja pewnie tak nie wygląda. (Chyba że to projektant dostarczył ci te ekrany – a jeśli tak, to nie zwlekaj i wypuść ją!)",
-    readyForLaunch: "Twoja aplikacja jest już prawie gotowa do uruchomienia!",
-    exciting: "(Ooo, to ekscytujące!)",
-  },
   errorScreen: {
     title: "Coś poszło nie tak!",
     friendlySubtitle:
