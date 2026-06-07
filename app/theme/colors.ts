@@ -33,9 +33,6 @@ const palette = {
 
   overlay20: "rgba(25, 16, 21, 0.2)",
   overlay50: "rgba(25, 16, 21, 0.5)",
-
-  ink: "#1A1210",
-  surfaceWarm: "#F3EDE4",
 } as const
 
 export const colors = {
@@ -85,8 +82,6 @@ export const colors = {
    * Error Background.
    */
   errorBackground: palette.angry100,
-  ink: palette.ink,
-  surfaceWarm: palette.surfaceWarm,
   /**
    * Empty flavor-path gradient track before any picks.
    */

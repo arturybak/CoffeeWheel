@@ -33,9 +33,6 @@ const palette = {
 
   overlay20: "rgba(25, 16, 21, 0.2)",
   overlay50: "rgba(25, 16, 21, 0.5)",
-
-  ink: "#F4F2F1",
-  surfaceWarm: "#2A2220",
 } as const
 
 export const colors = {
@@ -50,7 +47,5 @@ export const colors = {
   separator: palette.neutral300,
   error: palette.angry500,
   errorBackground: palette.angry100,
-  ink: palette.ink,
-  surfaceWarm: palette.surfaceWarm,
   pathTrack: palette.neutral300,
 } as const
