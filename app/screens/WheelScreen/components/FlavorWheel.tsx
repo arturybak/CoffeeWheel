@@ -4,7 +4,6 @@ import {
   Canvas,
   Circle,
   Group,
-  Line,
   Path,
   RadialGradient,
   Skia,
@@ -24,7 +23,20 @@ import { getSegmentLabelColor } from "../utils/getSegmentLabelColor"
 
 const GAP_DEG = 0.25
 const LABEL_FONT_SIZE = 14
-const SELECTION_TICK_LENGTH = 12
+const NEEDLE_GAP = 8
+const NEEDLE_WIDTH = 10
+const NEEDLE_HALF_H = 6
+
+function buildNeedlePath(outerR: number, cy: number): ReturnType<typeof Skia.Path.Make> {
+  const tipX = outerR + NEEDLE_GAP
+  const baseX = tipX + NEEDLE_WIDTH
+  const path = Skia.Path.Make()
+  path.moveTo(tipX, cy)
+  path.lineTo(baseX, cy - NEEDLE_HALF_H)
+  path.lineTo(baseX, cy + NEEDLE_HALF_H)
+  path.close()
+  return path
+}
 
 interface FlavorWheelProps {
   items: FlavorNode[]
@@ -92,6 +104,7 @@ export function FlavorWheel({
   const n = items.length
   const segAngle = n > 0 ? (2 * Math.PI) / n : 0
   const labelR = (outerR + innerR) / 2
+  const needlePath = useMemo(() => buildNeedlePath(outerR, cy), [outerR, cy])
 
   const segmentPaths = useMemo(
     () => items.map((_, i) => buildSegmentPath(i, n, outerR, innerR, cx, cy)),
@@ -179,15 +192,7 @@ export function FlavorWheel({
           </Group>
         </Group>
 
-        {/* Fixed selection indicator at 3 o'clock — short tick on the outer edge */}
-        <Line
-          p1={vec(outerR - SELECTION_TICK_LENGTH, cy)}
-          p2={vec(outerR + 4, cy)}
-          color="rgba(40,25,15,0.55)"
-          strokeWidth={2}
-          style="stroke"
-        />
-        <Circle cx={outerR + 9} cy={cy} r={3.5} color="rgba(40,25,15,0.6)" />
+        {n > 0 && <Path path={needlePath} color={items[activeSegmentIndex].color} />}
       </Canvas>
     </GestureDetector>
   )

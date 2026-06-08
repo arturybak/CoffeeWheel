@@ -23,8 +23,8 @@ const SESSION_STRIP_HEIGHT = 76
 const WHEEL_TOP_INSET = spacing.sm
 /** Nudge center down so the wheel can overlap the hero vertically while staying clear on x. */
 const WHEEL_CENTER_DROP = spacing.lg
-/** Room for the 3-o'clock selection tick + dot past outerR. */
-const WHEEL_SELECTION_EXTENT = 16
+/** Room for the 3-o'clock selection needle past outerR. */
+const WHEEL_SELECTION_EXTENT = 18
 
 /** Content area below the path bar (safe areas applied separately for hero). */
 const CONTENT_HEIGHT = SCREEN_HEIGHT - PATH_BAR_HEIGHT
