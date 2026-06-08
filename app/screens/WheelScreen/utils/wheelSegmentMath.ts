@@ -28,6 +28,18 @@ export function shortestSegmentDelta(
   return delta
 }
 
+/** Signed picker-row offset for a segment label (-n/2 .. n/2). */
+export function segmentRowOffset(index: number, rotation: number, segmentCount: number): number {
+  "worklet"
+
+  if (segmentCount === 0) return 0
+
+  let dist = index + rotation / segmentAngle(segmentCount)
+  while (dist > segmentCount / 2) dist -= segmentCount
+  while (dist < -segmentCount / 2) dist += segmentCount
+  return dist
+}
+
 /** Nearest snapped rotation (used after pan release and when segment count changes). */
 export function nearestSnapRotation(rotation: number, segmentCount: number): number {
   "worklet"

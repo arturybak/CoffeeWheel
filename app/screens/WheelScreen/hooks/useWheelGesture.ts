@@ -12,7 +12,7 @@ import {
   nearestSnapRotation,
   rotationToSelectSegment,
   segmentIndexAtPoint,
-} from "../utils/wheelSegmentHitTest"
+} from "../utils/wheelSegmentMath"
 
 const DRAG_SCALE = 0.009
 const { wheelCx, wheelCenterY, wheelInnerR, wheelOuterR } = WHEEL_CONFIG

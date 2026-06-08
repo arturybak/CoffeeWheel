@@ -44,11 +44,16 @@ export function springUi(value: SharedValue<number>, to: number) {
   value.set(withSpring(to, MOTION.spring))
 }
 
-export function playHeroEnter(opacity: SharedValue<number>, translateY: SharedValue<number>) {
-  opacity.set(0)
-  translateY.set(spacing.sm)
-  opacity.set(withTiming(1, { duration: MOTION.heroEnterMs }))
+export function playHeroMotion(
+  opacity: SharedValue<number>,
+  translateY: SharedValue<number>,
+  initial: boolean,
+) {
+  translateY.set(initial ? spacing.sm : spacing.xs)
   translateY.set(withSpring(0, MOTION.spring))
+  if (!initial) return
+  opacity.set(0)
+  opacity.set(withTiming(1, { duration: MOTION.heroEnterMs }))
 }
 
 export function playSavePulse(scale: SharedValue<number>) {

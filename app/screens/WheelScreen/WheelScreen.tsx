@@ -134,6 +134,9 @@ export function WheelScreen() {
           pointerEvents="box-none"
         >
           <FlavorHero
+            items={currentItems}
+            rotation={rotation}
+            wheelOpacity={wheelOpacity}
             node={activeNode}
             pathDepth={activePath.length}
             isLeaf={activeNode ? isLeaf(activeNode) : false}

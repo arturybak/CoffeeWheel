@@ -3,8 +3,9 @@ import {
   nearestSnapRotation,
   rotationToSelectSegment,
   segmentIndexAtPoint,
+  segmentRowOffset,
   shortestSegmentDelta,
-} from "./wheelSegmentHitTest"
+} from "./wheelSegmentMath"
 
 const CX = 0
 const CY = 100
@@ -51,6 +52,35 @@ describe("nearestSnapRotation", () => {
     const segAngle = (2 * Math.PI) / n
     expect(nearestSnapRotation(segAngle * 0.4, n)).toBe(0)
     expect(nearestSnapRotation(segAngle * 0.6, n)).toBe(segAngle)
+  })
+})
+
+describe("segmentRowOffset", () => {
+  it("is zero for the selected segment at rest", () => {
+    expect(segmentRowOffset(0, 0, 8)).toBe(0)
+  })
+
+  it("wraps across the first/last segment boundary", () => {
+    const n = 8
+    const segAngle = (2 * Math.PI) / n
+    expect(segmentRowOffset(n - 1, -segAngle * 0.2, n)).toBeCloseTo(-1.2)
+  })
+
+  it("stays correct after many full rotations", () => {
+    const n = 8
+    const segAngle = (2 * Math.PI) / n
+    const rotation = -segAngle * 50
+    const selected = activeIndexFromRotation(rotation, n)
+    expect(segmentRowOffset(selected, rotation, n)).toBeCloseTo(0)
+  })
+})
+
+describe("nearestSnapRotation after many turns", () => {
+  it("stays near the current rotation", () => {
+    const n = 8
+    const segAngle = (2 * Math.PI) / n
+    const current = -segAngle * 7.4
+    expect(nearestSnapRotation(current, n)).toBeCloseTo(-segAngle * 7)
   })
 })
 
