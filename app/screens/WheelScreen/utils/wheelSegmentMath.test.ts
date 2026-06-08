@@ -85,8 +85,14 @@ describe("nearestSnapRotation after many turns", () => {
 })
 
 describe("rotationToSelectSegment", () => {
-  it("returns null when the segment is already selected", () => {
-    expect(rotationToSelectSegment(0, 0, 8)).toBeNull()
+  it("returns snapped rotation when the segment is already selected", () => {
+    expect(rotationToSelectSegment(0, 0, 8)).toBe(0)
+  })
+
+  it("corrects off-grid rotation when re-selecting the active segment", () => {
+    const n = 8
+    const segAngle = (2 * Math.PI) / n
+    expect(rotationToSelectSegment(-segAngle * 5.3, 5, n)).toBeCloseTo(-segAngle * 5)
   })
 
   it("rotates by the shortest path to the target segment", () => {
@@ -94,5 +100,22 @@ describe("rotationToSelectSegment", () => {
     const segAngle = (2 * Math.PI) / n
     expect(rotationToSelectSegment(0, 1, n)).toBe(-segAngle)
     expect(rotationToSelectSegment(0, 7, n)).toBe(segAngle)
+  })
+
+  it("stays aligned after many taps with mid-spring rotation drift", () => {
+    const n = 8
+    const segAngle = (2 * Math.PI) / n
+    let rotation = 0
+
+    for (let i = 0; i < 30; i++) {
+      rotation += segAngle * 0.3
+      const next = (activeIndexFromRotation(rotation, n) + 1) % n
+      const target = rotationToSelectSegment(rotation, next, n)
+      expect(target).not.toBeNull()
+      rotation = target!
+    }
+
+    const selected = activeIndexFromRotation(rotation, n)
+    expect(segmentRowOffset(selected, rotation, n)).toBeCloseTo(0)
   })
 })

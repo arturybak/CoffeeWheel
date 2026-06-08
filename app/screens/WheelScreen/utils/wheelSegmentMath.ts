@@ -49,7 +49,7 @@ export function nearestSnapRotation(rotation: number, segmentCount: number): num
   return Math.round(rotation / segAngle) * segAngle
 }
 
-/** Rotation that brings `targetIndex` to 3 o'clock, or null if already selected. */
+/** Snapped rotation that brings `targetIndex` to 3 o'clock, or null when empty. */
 export function rotationToSelectSegment(
   rotation: number,
   targetIndex: number,
@@ -58,13 +58,15 @@ export function rotationToSelectSegment(
   "worklet"
 
   if (segmentCount === 0) return null
+
+  const snapped = nearestSnapRotation(rotation, segmentCount)
   const delta = shortestSegmentDelta(
-    activeIndexFromRotation(rotation, segmentCount),
+    activeIndexFromRotation(snapped, segmentCount),
     targetIndex,
     segmentCount,
   )
-  if (delta === 0) return null
-  return rotation - delta * segmentAngle(segmentCount)
+  if (delta === 0) return snapped
+  return snapped - delta * segmentAngle(segmentCount)
 }
 
 /** Segment index under a canvas-space point, or null if outside the annulus. */
