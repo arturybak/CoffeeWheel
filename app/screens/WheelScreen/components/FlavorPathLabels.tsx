@@ -7,7 +7,7 @@ import type { ThemedStyle } from "@/theme/types"
 
 interface FlavorPathLabelsProps {
   nodes: FlavorNode[]
-  onSegmentPress?: (index: number) => void
+  onSegmentPress: (index: number) => void
 }
 
 export function FlavorPathLabels({ nodes, onSegmentPress }: FlavorPathLabelsProps) {
@@ -29,17 +29,13 @@ export function FlavorPathLabels({ nodes, onSegmentPress }: FlavorPathLabelsProp
 
         return (
           <View key={node.id} style={styles.segment}>
-            {onSegmentPress ? (
-              <Pressable
-                disabled={isLast}
-                onPress={() => onSegmentPress(index)}
-                style={styles.pressable}
-              >
-                {label}
-              </Pressable>
-            ) : (
-              label
-            )}
+            <Pressable
+              disabled={isLast}
+              onPress={() => onSegmentPress(index)}
+              style={styles.pressable}
+            >
+              {label}
+            </Pressable>
             {!isLast && <Text text=" / " size="xxs" style={themed($separator)} />}
           </View>
         )

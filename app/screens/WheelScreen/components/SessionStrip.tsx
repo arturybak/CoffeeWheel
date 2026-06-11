@@ -16,8 +16,9 @@ interface SessionStripProps {
 
 export function SessionStrip({ session, bottomInset }: SessionStripProps) {
   const { themed } = useAppTheme()
-  const finalNode = session?.path.nodes.at(-1)
-  const isPlaceholder = !finalNode
+  const pathNodes = session?.path.nodes
+  const finalNode = pathNodes?.at(-1)
+  const isPlaceholder = finalNode === undefined
 
   return (
     <View style={[styles.container, { paddingBottom: bottomInset + spacing.sm }, themed($surface)]}>
@@ -29,10 +30,10 @@ export function SessionStrip({ session, bottomInset }: SessionStripProps) {
       />
       <View style={themed($separator)} />
       <View style={styles.barRow}>
-        {isPlaceholder || !session ? (
-          <PathGradientTrackPlaceholder />
+        {pathNodes && finalNode ? (
+          <PathGradientTrack nodes={pathNodes} />
         ) : (
-          <PathGradientTrack nodes={session.path.nodes} />
+          <PathGradientTrackPlaceholder />
         )}
         <Text
           text={isPlaceholder ? "—" : finalNode.label}

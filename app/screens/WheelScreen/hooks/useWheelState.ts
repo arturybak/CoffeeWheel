@@ -14,8 +14,9 @@ export interface WheelStateReturn {
 export function useWheelState(): WheelStateReturn {
   const [activePath, setActivePath] = useState<FlavorNode[]>([])
 
+  // Path nodes are only pushed via drillIn when they have children.
   const currentItems =
-    activePath.length === 0 ? flavorTree : (activePath[activePath.length - 1].children ?? [])
+    activePath.length === 0 ? flavorTree : activePath[activePath.length - 1].children!
 
   const drillIn = useCallback((node: FlavorNode) => {
     if (node.children && node.children.length > 0) {

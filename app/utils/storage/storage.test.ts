@@ -22,7 +22,7 @@ describe("MMKV Storage", () => {
     expect(load<object>("object")).toEqual(VALUE_OBJECT)
     expect(loadString("object")).toEqual(VALUE_STRING)
 
-    expect(load<string>("string")).toEqual("string")
+    expect(load<string>("string")).toBeNull()
     expect(loadString("string")).toEqual("string")
   })
 

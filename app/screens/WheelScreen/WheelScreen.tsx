@@ -91,7 +91,7 @@ export function WheelScreen() {
             styles.wheelSlot,
             {
               height: WHEEL_CONFIG.wheelCanvasHeight,
-              width: WHEEL_CONFIG.wheelOuterR + 30,
+              width: WHEEL_CONFIG.wheelCanvasWidth,
             },
           ]}
           pointerEvents="box-none"
@@ -127,7 +127,7 @@ export function WheelScreen() {
             wheelOpacity={wheelOpacity}
             node={activeNode}
             pathDepth={activePath.length}
-            isLeaf={activeNode ? isLeaf(activeNode) : false}
+            isLeaf={activeNode != null && isLeaf(activeNode)}
             isDragging={isDragging}
             savePulse={savePulse}
             onGoDeeper={handleGoDeeper}

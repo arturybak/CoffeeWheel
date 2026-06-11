@@ -7,7 +7,6 @@ import {
   Path,
   RadialGradient,
   Skia,
-  Text,
   useFont,
   vec,
 } from "@shopify/react-native-skia"
@@ -18,10 +17,10 @@ import { scheduleOnRN } from "react-native-worklets"
 
 import type { FlavorNode } from "@/data/flavorWheel"
 import { spaceGroteskSemiBoldAsset } from "@/theme/typography"
-import { wheelReadableText } from "@/theme/wheelContrast"
 
+import { WheelSegment } from "./WheelSegment"
+import { WHEEL_CONFIG } from "../constants/layout"
 import type { WheelGestureReturn } from "../hooks/useWheelGesture"
-import { getSegmentLabelColor } from "../utils/getSegmentLabelColor"
 
 const GAP_DEG = 0.25
 const LABEL_FONT_SIZE = 14
@@ -142,11 +141,11 @@ export function FlavorWheel({
   const spinTransform = useDerivedValue<Transforms3d>(() => [{ rotate: rotation.get() }])
   const scaleTransform = useDerivedValue<Transforms3d>(() => [{ scale: wheelScale.get() }])
 
-  const canvasWidth = outerR + 30
-
   return (
     <GestureDetector gesture={gesture}>
-      <Canvas style={[styles.canvas, { width: canvasWidth, height: canvasHeight }]}>
+      <Canvas
+        style={[styles.canvas, { width: WHEEL_CONFIG.wheelCanvasWidth, height: canvasHeight }]}
+      >
         {/* Subtle path-history color wash emanating from the wheel center */}
         {pathColors.length > 0 && (
           <Circle cx={cx} cy={cy} r={outerR * 1.05}>
@@ -163,41 +162,18 @@ export function FlavorWheel({
         <Group transform={scaleTransform} origin={vec(cx, cy)} opacity={wheelOpacity}>
           <Group transform={spinTransform} origin={vec(cx, cy)}>
             {items.map((item, i) => (
-              <Path
-                key={`seg-${item.id}`}
-                path={segmentPaths[i]}
-                color={item.color}
-                opacity={i === safeDisplayIndex ? 1 : 0.72}
+              <WheelSegment
+                key={item.id}
+                item={item}
+                segmentPath={segmentPaths[i]}
+                isActive={i === safeDisplayIndex}
+                midAngle={i * segAngle}
+                cx={cx}
+                cy={cy}
+                labelR={labelR}
+                labelFont={labelFont}
               />
             ))}
-
-            {labelFont &&
-              items.map((item, i) => {
-                const midAngle = i * segAngle
-                const lx = cx + labelR * Math.cos(midAngle)
-                const ly = cy + labelR * Math.sin(midAngle)
-                const textWidth = labelFont.measureText(item.label).width
-
-                const labelTransform: Transforms3d = [
-                  { translateX: lx },
-                  { translateY: ly },
-                  { rotate: midAngle },
-                  { translateX: -textWidth / 2 },
-                  { translateY: LABEL_FONT_SIZE / 3 },
-                ]
-
-                const labelColor = getSegmentLabelColor(
-                  item.color,
-                  i === safeDisplayIndex,
-                  wheelReadableText,
-                )
-
-                return (
-                  <Group key={`label-${item.id}`} transform={labelTransform}>
-                    <Text x={0} y={0} text={item.label} font={labelFont} color={labelColor} />
-                  </Group>
-                )
-              })}
           </Group>
         </Group>
 

@@ -25,6 +25,8 @@ const WHEEL_TOP_INSET = spacing.sm
 const WHEEL_CENTER_DROP = spacing.lg
 /** Room for the 3-o'clock selection needle past outerR. */
 const WHEEL_SELECTION_EXTENT = 18
+/** Extra canvas width past the needle tip. */
+const WHEEL_CANVAS_PADDING = 12
 
 /** Content area below the path bar (safe areas applied separately for hero). */
 const CONTENT_HEIGHT = SCREEN_HEIGHT - PATH_BAR_HEIGHT
@@ -52,6 +54,7 @@ export const WHEEL_CONFIG = {
   wheelCenterY,
   wheelCanvasTop,
   wheelCanvasHeight,
+  wheelCanvasWidth: wheelOuterR + WHEEL_SELECTION_EXTENT + WHEEL_CANVAS_PADDING,
   pathBarHeight: PATH_BAR_HEIGHT,
   sessionStripHeight: SESSION_STRIP_HEIGHT,
   heroPaddingH: spacing.lg,
