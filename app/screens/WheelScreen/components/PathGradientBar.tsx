@@ -16,12 +16,18 @@ import { WHEEL_CONFIG } from "../constants/layout"
 interface PathGradientBarProps {
   path: FlavorNode[]
   wheelOpacity: SharedValue<number>
-  onNavigateBack: (index: number) => void
+  onPopPathLevel: () => void
+  onNavigateTo: (index: number) => void
 }
 
 const BACK_ICON_SIZE = 22
 
-export function PathGradientBar({ path, wheelOpacity, onNavigateBack }: PathGradientBarProps) {
+export function PathGradientBar({
+  path,
+  wheelOpacity,
+  onPopPathLevel,
+  onNavigateTo,
+}: PathGradientBarProps) {
   const { themed, theme } = useAppTheme()
   const isEmpty = path.length === 0
 
@@ -44,14 +50,14 @@ export function PathGradientBar({ path, wheelOpacity, onNavigateBack }: PathGrad
               containerStyle={styles.backButton}
               hitSlop={spacing.xs}
               icon="back"
-              onPress={() => onNavigateBack(path.length - 2)}
+              onPress={onPopPathLevel}
               size={BACK_ICON_SIZE}
             />
             <PathGradientTrack nodes={path} />
           </View>
 
           <View style={styles.labelRow}>
-            <FlavorPathLabels nodes={path} onSegmentPress={onNavigateBack} />
+            <FlavorPathLabels nodes={path} onSegmentPress={onNavigateTo} />
           </View>
         </>
       )}

@@ -22,7 +22,8 @@ export function WheelScreen() {
   const insets = useSafeAreaInsets()
   const { themed } = useAppTheme()
 
-  const { activePath, currentItems, drillIn, navigateBack, resetToRoot, isLeaf } = useWheelState()
+  const { activePath, currentItems, drillIn, navigateBack, popPathLevel, resetToRoot, isLeaf } =
+    useWheelState()
   const { saveSession, savePulse, latestSession } = usePracticeSession()
   const [activeSegmentIndex, setActiveSegmentIndex] = useState(0)
 
@@ -34,13 +35,20 @@ export function WheelScreen() {
   const transitions = useWheelTransitions({
     drillIn,
     navigateBack,
+    popPathLevel,
     resetToRoot,
     rotation,
     resetActiveSegment,
   })
 
-  const { wheelOpacity, wheelScale, requestDrillIn, requestNavigateBack, requestResetToRoot } =
-    transitions
+  const {
+    wheelOpacity,
+    wheelScale,
+    requestDrillIn,
+    requestNavigateBack,
+    requestPopPathLevel,
+    requestResetToRoot,
+  } = transitions
 
   const activeNode = currentItems[activeSegmentIndex] ?? null
   const pathColors = useMemo(() => activePath.map((n) => n.color), [activePath])
@@ -81,7 +89,8 @@ export function WheelScreen() {
         <PathGradientBar
           path={activePath}
           wheelOpacity={wheelOpacity}
-          onNavigateBack={requestNavigateBack}
+          onPopPathLevel={requestPopPathLevel}
+          onNavigateTo={requestNavigateBack}
         />
       </View>
 

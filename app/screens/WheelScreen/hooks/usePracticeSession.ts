@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useState } from "react"
 
 import type { TastingPath } from "../utils/buildTastingPath"
 
@@ -12,7 +12,7 @@ export function usePracticeSession() {
   const [sessions, setSessions] = useState<SavedSession[]>([])
   const [savePulse, setSavePulse] = useState(0)
 
-  const latestSession = useMemo(() => sessions.at(-1) ?? null, [sessions])
+  const latestSession = sessions.at(-1) ?? null
 
   const saveSession = useCallback((path: TastingPath) => {
     setSessions((prev) => [...prev, { id: `${Date.now()}`, path, savedAt: Date.now() }])

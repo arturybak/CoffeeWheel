@@ -19,6 +19,7 @@ if (__DEV__) {
 import "./utils/gestureHandler"
 
 import { useEffect, useState } from "react"
+import { StyleSheet } from "react-native"
 import { useFonts } from "expo-font"
 import * as Linking from "expo-linking"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
@@ -83,7 +84,7 @@ export function App() {
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <KeyboardProvider>
         <ThemeProvider>
-          <GestureHandlerRootView>
+          <GestureHandlerRootView style={styles.gestureRoot}>
             <AppNavigator
               linking={linking}
               initialState={initialNavigationState}
@@ -95,3 +96,9 @@ export function App() {
     </SafeAreaProvider>
   )
 }
+
+const styles = StyleSheet.create({
+  gestureRoot: {
+    flex: 1,
+  },
+})

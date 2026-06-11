@@ -97,7 +97,8 @@ export function FlavorHero({
     const initial = isFirstLevel.current
     isFirstLevel.current = false
     playHeroMotion(opacity, translateY, initial)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- pathDepth is the sole trigger
+    // pathDepth only — the drum picker tracks rotation; replay enter motion on drill/back.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathDepth])
 
   useEffect(() => {

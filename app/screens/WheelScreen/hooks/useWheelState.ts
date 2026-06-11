@@ -7,6 +7,7 @@ export interface WheelStateReturn {
   currentItems: FlavorNode[]
   drillIn: (node: FlavorNode) => void
   navigateBack: (index: number) => void
+  popPathLevel: () => void
   resetToRoot: () => void
   isLeaf: (node: FlavorNode) => boolean
 }
@@ -28,11 +29,15 @@ export function useWheelState(): WheelStateReturn {
     setActivePath((prev) => prev.slice(0, index + 1))
   }, [])
 
+  const popPathLevel = useCallback(() => {
+    setActivePath((prev) => (prev.length <= 1 ? [] : prev.slice(0, -1)))
+  }, [])
+
   const resetToRoot = useCallback(() => {
     setActivePath([])
   }, [])
 
   const isLeaf = useCallback((node: FlavorNode) => !node.children || node.children.length === 0, [])
 
-  return { activePath, currentItems, drillIn, navigateBack, resetToRoot, isLeaf }
+  return { activePath, currentItems, drillIn, navigateBack, popPathLevel, resetToRoot, isLeaf }
 }
