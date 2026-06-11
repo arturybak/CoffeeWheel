@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useCallback, useState } from "react"
 
 import { flavorTree, type FlavorNode } from "@/data/flavorWheel"
 
@@ -16,17 +16,17 @@ export function useWheelState(): WheelStateReturn {
   const currentItems =
     activePath.length === 0 ? flavorTree : (activePath[activePath.length - 1].children ?? [])
 
-  const drillIn = (node: FlavorNode) => {
+  const drillIn = useCallback((node: FlavorNode) => {
     if (node.children && node.children.length > 0) {
       setActivePath((prev) => [...prev, node])
     }
-  }
+  }, [])
 
-  const navigateBack = (index: number) => {
+  const navigateBack = useCallback((index: number) => {
     setActivePath((prev) => prev.slice(0, index + 1))
-  }
+  }, [])
 
-  const isLeaf = (node: FlavorNode) => !node.children || node.children.length === 0
+  const isLeaf = useCallback((node: FlavorNode) => !node.children || node.children.length === 0, [])
 
   return { activePath, currentItems, drillIn, navigateBack, isLeaf }
 }
