@@ -18,6 +18,9 @@ export const customFontsToLoad = {
   spaceGroteskBold,
 }
 
+/** TTF module shared by expo-font and Skia canvas text */
+export const spaceGroteskSemiBoldAsset = spaceGroteskSemiBold
+
 const fonts = {
   spaceGrotesk: {
     // Cross-platform Google font.

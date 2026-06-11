@@ -17,6 +17,7 @@ import { type SharedValue, useAnimatedReaction, useDerivedValue } from "react-na
 import { scheduleOnRN } from "react-native-worklets"
 
 import type { FlavorNode } from "@/data/flavorWheel"
+import { spaceGroteskSemiBoldAsset } from "@/theme/typography"
 import { wheelReadableText } from "@/theme/wheelContrast"
 
 import type { WheelGestureReturn } from "../hooks/useWheelGesture"
@@ -106,11 +107,7 @@ export function FlavorWheel({
     [activeIndex],
   )
 
-  const labelFont = useFont(
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    require("@expo-google-fonts/space-grotesk/600SemiBold/SpaceGrotesk_600SemiBold.ttf"),
-    LABEL_FONT_SIZE,
-  )
+  const labelFont = useFont(spaceGroteskSemiBoldAsset, LABEL_FONT_SIZE)
 
   const n = items.length
   const safeDisplayIndex = n > 0 ? Math.min(displayIndex, n - 1) : 0
