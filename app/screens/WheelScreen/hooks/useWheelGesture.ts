@@ -1,6 +1,11 @@
 import { useEffect, useMemo } from "react"
 import { Gesture } from "react-native-gesture-handler"
-import { type SharedValue, useDerivedValue, useSharedValue } from "react-native-reanimated"
+import {
+  type SharedValue,
+  useAnimatedReaction,
+  useDerivedValue,
+  useSharedValue,
+} from "react-native-reanimated"
 import { scheduleOnRN } from "react-native-worklets"
 
 import { haptic } from "@/utils/haptics"
@@ -29,7 +34,10 @@ export interface WheelGestureReturn {
   gesture: ReturnType<typeof Gesture.Race>
 }
 
-export function useWheelGesture(itemCount: number): WheelGestureReturn {
+export function useWheelGesture(
+  itemCount: number,
+  onSelectionSettled: (index: number) => void,
+): WheelGestureReturn {
   const rotation = useSharedValue(0)
   const isDragging = useSharedValue(false)
   const segCount = useSharedValue(itemCount)
@@ -85,6 +93,23 @@ export function useWheelGesture(itemCount: number): WheelGestureReturn {
   }, [isDragging, rotation, rotationAtStart, segCount])
 
   const activeIndex = useDerivedValue(() => activeIndexFromRotation(rotation.get(), segCount.get()))
+
+  // Bridge to React only when the wheel is not being dragged (release, tap, drill, count change).
+  // onSelectionSettled must be a stable host fn (e.g. useState setter) — scheduleOnRN cannot
+  // serialize inline closures or useCallback wrappers.
+  useAnimatedReaction(
+    () => ({ index: activeIndex.get(), dragging: isDragging.get() }),
+    (current, previous) => {
+      if (previous === null) return
+      if (current.dragging) return
+
+      const dragEnded = previous.dragging === true
+      if (dragEnded || current.index !== previous.index) {
+        scheduleOnRN(onSelectionSettled, current.index)
+      }
+    },
+    [activeIndex, isDragging, onSelectionSettled],
+  )
 
   return { rotation, activeIndex, isDragging, gesture }
 }

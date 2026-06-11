@@ -1,8 +1,6 @@
 import { useCallback, useMemo, useState } from "react"
 import { StyleSheet, View, type ViewStyle } from "react-native"
-import { useAnimatedReaction } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { scheduleOnRN } from "react-native-worklets"
 
 import { useAppTheme } from "@/theme/context"
 import type { ThemedStyle } from "@/theme/types"
@@ -26,12 +24,12 @@ export function WheelScreen() {
 
   const { activePath, currentItems, drillIn, navigateBack, isLeaf } = useWheelState()
   const { saveSession, savePulse, latestSession } = usePracticeSession()
-  const gestureHook = useWheelGesture(currentItems.length)
-  const { rotation, activeIndex, isDragging } = gestureHook
-
   const [activeSegmentIndex, setActiveSegmentIndex] = useState(0)
 
   const resetActiveSegment = useCallback(() => setActiveSegmentIndex(0), [])
+
+  const gestureHook = useWheelGesture(currentItems.length, setActiveSegmentIndex)
+  const { rotation, isDragging } = gestureHook
 
   const transitions = useWheelTransitions({
     drillIn,
@@ -42,16 +40,6 @@ export function WheelScreen() {
 
   const { wheelOpacity, wheelScale, requestDrillIn, requestNavigateBack, requestResetToRoot } =
     transitions
-
-  useAnimatedReaction(
-    () => activeIndex.get(),
-    (current, previous) => {
-      if (current !== previous) {
-        scheduleOnRN(setActiveSegmentIndex, current)
-      }
-    },
-    [activeIndex],
-  )
 
   const activeNode = currentItems[activeSegmentIndex] ?? null
   const pathColors = useMemo(() => activePath.map((n) => n.color), [activePath])
@@ -114,7 +102,6 @@ export function WheelScreen() {
             cx={WHEEL_CONFIG.wheelCx}
             cy={WHEEL_CONFIG.wheelCenterY}
             canvasHeight={WHEEL_CONFIG.wheelCanvasHeight}
-            activeSegmentIndex={activeSegmentIndex}
             pathColors={pathColors}
             wheelOpacity={wheelOpacity}
             wheelScale={wheelScale}
