@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react"
 import { Pressable, StyleSheet, TextStyle, ViewStyle } from "react-native"
-import { readableColor } from "polished"
 import Animated, {
   type SharedValue,
   useAnimatedStyle,
@@ -15,6 +14,7 @@ import type { ThemedStyle } from "@/theme/types"
 import { wheelReadableText } from "@/theme/wheelContrast"
 
 import { getDepthLabelTx } from "../utils/getDepthLabel"
+import { getSegmentLabelColor } from "../utils/getSegmentLabelColor"
 import { playHeroMotion, playSavePulse, springUi } from "../utils/wheelMotion"
 import { segmentRowOffset } from "../utils/wheelSegmentMath"
 
@@ -119,11 +119,7 @@ export function FlavorHero({
 
   if (!node || items.length === 0) return null
 
-  const primaryButtonTextColor = readableColor(
-    node.color,
-    wheelReadableText.light,
-    wheelReadableText.dark,
-  )
+  const primaryButtonTextColor = getSegmentLabelColor(node.color, true, wheelReadableText)
 
   return (
     <Animated.View style={[styles.container, containerStyle]}>
