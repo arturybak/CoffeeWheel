@@ -22,7 +22,7 @@ export function WheelScreen() {
   const insets = useSafeAreaInsets()
   const { themed } = useAppTheme()
 
-  const { activePath, currentItems, drillIn, navigateBack, isLeaf } = useWheelState()
+  const { activePath, currentItems, drillIn, navigateBack, resetToRoot, isLeaf } = useWheelState()
   const { saveSession, savePulse, latestSession } = usePracticeSession()
   const [activeSegmentIndex, setActiveSegmentIndex] = useState(0)
 
@@ -34,6 +34,7 @@ export function WheelScreen() {
   const transitions = useWheelTransitions({
     drillIn,
     navigateBack,
+    resetToRoot,
     rotation,
     resetActiveSegment,
   })

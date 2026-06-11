@@ -10,6 +10,7 @@ import { runWheelEnter, runWheelExit } from "../utils/wheelMotion"
 interface UseWheelTransitionsParams {
   drillIn: (node: FlavorNode) => void
   navigateBack: (index: number) => void
+  resetToRoot: () => void
   rotation: SharedValue<number>
   resetActiveSegment: () => void
 }
@@ -25,6 +26,7 @@ export interface WheelTransitions {
 export function useWheelTransitions({
   drillIn,
   navigateBack,
+  resetToRoot,
   rotation,
   resetActiveSegment,
 }: UseWheelTransitionsParams): WheelTransitions {
@@ -62,10 +64,10 @@ export function useWheelTransitions({
     (options?: { haptic?: boolean }) =>
       transition(
         WHEEL_LEVEL_SCALE.back,
-        () => navigateBack(-1),
+        resetToRoot,
         options?.haptic !== false ? haptic.back : undefined,
       ),
-    [transition, navigateBack],
+    [transition, resetToRoot],
   )
 
   return { wheelOpacity, wheelScale, requestDrillIn, requestNavigateBack, requestResetToRoot }
