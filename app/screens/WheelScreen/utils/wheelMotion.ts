@@ -35,9 +35,15 @@ export function runWheelEnter(
   scale.set(withTiming(1, wheelIn))
 }
 
-export function snapWheel(rotation: SharedValue<number>, to: number) {
+export function snapWheel(rotation: SharedValue<number>, to: number, onComplete?: () => void) {
   "worklet"
-  rotation.set(withSpring(to, MOTION.wheelSnapSpring))
+  rotation.set(
+    withSpring(to, MOTION.wheelSnapSpring, (finished) => {
+      if (finished) {
+        onComplete?.()
+      }
+    }),
+  )
 }
 
 export function springUi(value: SharedValue<number>, to: number) {
