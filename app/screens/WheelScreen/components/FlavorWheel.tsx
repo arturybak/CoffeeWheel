@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 import { StyleSheet } from "react-native"
 import {
   Canvas,
@@ -12,8 +12,7 @@ import {
 } from "@shopify/react-native-skia"
 import type { Transforms3d } from "@shopify/react-native-skia"
 import { GestureDetector } from "react-native-gesture-handler"
-import { type SharedValue, useAnimatedReaction, useDerivedValue } from "react-native-reanimated"
-import { scheduleOnRN } from "react-native-worklets"
+import { type SharedValue, useDerivedValue } from "react-native-reanimated"
 
 import type { FlavorNode } from "@/data/flavorWheel"
 import { spaceGroteskSemiBoldAsset } from "@/theme/typography"
@@ -80,6 +79,24 @@ function buildSegmentPath(
   return path
 }
 
+interface WheelNeedleProps {
+  needlePath: ReturnType<typeof Skia.Path.Make>
+  activeIndex: SharedValue<number>
+  segmentColors: string[]
+}
+
+function WheelNeedle({ needlePath, activeIndex, segmentColors }: WheelNeedleProps) {
+  const needleColor = useDerivedValue(() => {
+    const n = segmentColors.length
+    if (n === 0) return "#000000"
+    const idx = activeIndex.get()
+    const safe = ((idx % n) + n) % n
+    return segmentColors[safe]
+  })
+
+  return <Path path={needlePath} color={needleColor} />
+}
+
 export function FlavorWheel({
   items,
   outerR,
@@ -94,26 +111,14 @@ export function FlavorWheel({
   gestureHook,
 }: FlavorWheelProps) {
   const { rotation, activeIndex, gesture } = gestureHook
-  const [displayIndex, setDisplayIndex] = useState(0)
-
-  // Live wheel chrome (segment highlight, needle) — scoped to this subtree only.
-  useAnimatedReaction(
-    () => activeIndex.get(),
-    (current, previous) => {
-      if (current !== previous) {
-        scheduleOnRN(setDisplayIndex, current)
-      }
-    },
-    [activeIndex],
-  )
 
   const labelFont = useFont(spaceGroteskSemiBoldAsset, LABEL_FONT_SIZE)
 
   const n = items.length
-  const safeDisplayIndex = n > 0 ? Math.min(displayIndex, n - 1) : 0
   const segAngle = n > 0 ? (2 * Math.PI) / n : 0
   const labelR = (outerR + innerR) / 2
   const needlePath = useMemo(() => buildNeedlePath(outerR, cy), [outerR, cy])
+  const segmentColors = useMemo(() => items.map((item) => item.color), [items])
 
   const segmentPaths = useMemo(
     () => items.map((_, i) => buildSegmentPath(i, n, outerR, innerR, cx, cy)),
@@ -165,7 +170,8 @@ export function FlavorWheel({
                 key={item.id}
                 item={item}
                 segmentPath={segmentPaths[i]}
-                isActive={i === safeDisplayIndex}
+                segmentIndex={i}
+                activeIndex={activeIndex}
                 midAngle={i * segAngle}
                 cx={cx}
                 cy={cy}
@@ -176,7 +182,13 @@ export function FlavorWheel({
           </Group>
         </Group>
 
-        {n > 0 && <Path path={needlePath} color={items[safeDisplayIndex].color} />}
+        {n > 0 && (
+          <WheelNeedle
+            needlePath={needlePath}
+            activeIndex={activeIndex}
+            segmentColors={segmentColors}
+          />
+        )}
       </Canvas>
     </GestureDetector>
   )

@@ -28,6 +28,20 @@ export function shortestSegmentDelta(
   return delta
 }
 
+/** Segment index shown in a picker slot offset from center (-1, 0, +1, …). */
+export function itemIndexForPickerSlot(
+  slotDist: number,
+  rotation: number,
+  segmentCount: number,
+): number {
+  "worklet"
+
+  if (segmentCount === 0) return 0
+  const center = activeIndexFromRotation(rotation, segmentCount)
+  const raw = center + slotDist
+  return ((raw % segmentCount) + segmentCount) % segmentCount
+}
+
 /** Signed picker-row offset for a segment label (-n/2 .. n/2). */
 export function segmentRowOffset(index: number, rotation: number, segmentCount: number): number {
   "worklet"

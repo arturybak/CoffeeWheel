@@ -1,6 +1,7 @@
 import { memo, useMemo } from "react"
 import { Group, Path, Text } from "@shopify/react-native-skia"
 import type { SkFont, SkPath, Transforms3d } from "@shopify/react-native-skia"
+import { type SharedValue, useDerivedValue } from "react-native-reanimated"
 
 import type { FlavorNode } from "@/data/flavorWheel"
 import { wheelReadableText } from "@/theme/wheelContrast"
@@ -8,11 +9,13 @@ import { wheelReadableText } from "@/theme/wheelContrast"
 import { getSegmentLabelColor } from "../utils/getSegmentLabelColor"
 
 const LABEL_FONT_SIZE = 14
+const INACTIVE_PATH_OPACITY = 0.72
 
 interface WheelSegmentProps {
   item: FlavorNode
   segmentPath: SkPath
-  isActive: boolean
+  segmentIndex: number
+  activeIndex: SharedValue<number>
   midAngle: number
   cx: number
   cy: number
@@ -23,7 +26,8 @@ interface WheelSegmentProps {
 export const WheelSegment = memo(function WheelSegment({
   item,
   segmentPath,
-  isActive,
+  segmentIndex,
+  activeIndex,
   midAngle,
   cx,
   cy,
@@ -46,14 +50,26 @@ export const WheelSegment = memo(function WheelSegment({
     ]
   }, [cx, cy, labelR, midAngle, labelFont, item.label])
 
-  const labelColor = useMemo(
-    () => getSegmentLabelColor(item.color, isActive, wheelReadableText),
-    [item.color, isActive],
+  const activeLabelColor = useMemo(
+    () => getSegmentLabelColor(item.color, true, wheelReadableText),
+    [item.color],
+  )
+  const inactiveLabelColor = useMemo(
+    () => getSegmentLabelColor(item.color, false, wheelReadableText),
+    [item.color],
+  )
+
+  const pathOpacity = useDerivedValue(() =>
+    activeIndex.get() === segmentIndex ? 1 : INACTIVE_PATH_OPACITY,
+  )
+
+  const labelColor = useDerivedValue(() =>
+    activeIndex.get() === segmentIndex ? activeLabelColor : inactiveLabelColor,
   )
 
   return (
     <Group>
-      <Path path={segmentPath} color={item.color} opacity={isActive ? 1 : 0.72} />
+      <Path path={segmentPath} color={item.color} opacity={pathOpacity} />
       {labelFont && labelTransform && (
         <Group transform={labelTransform}>
           <Text x={0} y={0} text={item.label} font={labelFont} color={labelColor} />

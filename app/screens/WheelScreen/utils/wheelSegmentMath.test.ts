@@ -1,5 +1,6 @@
 import {
   activeIndexFromRotation,
+  itemIndexForPickerSlot,
   nearestSnapRotation,
   rotationToSelectSegment,
   segmentIndexAtPoint,
@@ -52,6 +53,24 @@ describe("nearestSnapRotation", () => {
     const segAngle = (2 * Math.PI) / n
     expect(nearestSnapRotation(segAngle * 0.4, n)).toBe(0)
     expect(nearestSnapRotation(segAngle * 0.6, n)).toBe(segAngle)
+  })
+})
+
+describe("itemIndexForPickerSlot", () => {
+  it("wraps adjacent slots around the wheel", () => {
+    expect(itemIndexForPickerSlot(-1, 0, 8)).toBe(7)
+    expect(itemIndexForPickerSlot(0, 0, 8)).toBe(0)
+    expect(itemIndexForPickerSlot(1, 0, 8)).toBe(1)
+  })
+
+  it("tracks the active segment as rotation changes", () => {
+    const n = 8
+    const segAngle = (2 * Math.PI) / n
+    const rotation = -segAngle
+
+    expect(itemIndexForPickerSlot(0, rotation, n)).toBe(1)
+    expect(itemIndexForPickerSlot(-1, rotation, n)).toBe(0)
+    expect(itemIndexForPickerSlot(1, rotation, n)).toBe(2)
   })
 })
 
