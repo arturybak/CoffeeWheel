@@ -1,7 +1,19 @@
+import { useEffect } from "react"
 import { StyleProp, ViewStyle } from "react-native"
-import Svg, { Path } from "react-native-svg"
+import Animated, {
+  Easing,
+  useAnimatedProps,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withTiming,
+} from "react-native-reanimated"
+import Svg, { G, Path } from "react-native-svg"
+
+const AnimatedG = Animated.createAnimatedComponent(G)
 
 const VIEWBOX_SIZE = 24
+const STEAM_CYCLE_MS = 2400
 
 export interface CoffeeCupIconProps {
   color: string
@@ -21,6 +33,7 @@ export function CoffeeCupIcon({ color, size = 20, style }: CoffeeCupIconProps) {
       <CoffeeSteamWisp
         color={color}
         d="M6 2.5C5.44772 2.5 5 2.94772 5 3.5V5.5C5 6.05228 5.44772 6.5 6 6.5C6.55228 6.5 7 6.05228 7 5.5V3.5C7 2.94772 6.55228 2.5 6 2.5Z"
+        delayMs={0}
       />
       <Path
         clipRule="evenodd"
@@ -31,15 +44,50 @@ export function CoffeeCupIcon({ color, size = 20, style }: CoffeeCupIconProps) {
       <CoffeeSteamWisp
         color={color}
         d="M9 3.5C9 2.94772 9.44771 2.5 10 2.5C10.5523 2.5 11 2.94772 11 3.5V5.5C11 6.05228 10.5523 6.5 10 6.5C9.44771 6.5 9 6.05228 9 5.5V3.5Z"
+        delayMs={400}
       />
       <CoffeeSteamWisp
         color={color}
         d="M14 2.5C13.4477 2.5 13 2.94772 13 3.5V5.5C13 6.05228 13.4477 6.5 14 6.5C14.5523 6.5 15 6.05228 15 5.5V3.5C15 2.94772 14.5523 2.5 14 2.5Z"
+        delayMs={800}
       />
     </Svg>
   )
 }
 
-export function CoffeeSteamWisp({ color, d }: { color: string; d: string }) {
-  return <Path d={d} fill={color} />
+interface CoffeeSteamWispProps {
+  color: string
+  d: string
+  delayMs?: number
+}
+
+export function CoffeeSteamWisp({ color, d, delayMs = 0 }: CoffeeSteamWispProps) {
+  const drift = useSharedValue(0)
+
+  useEffect(() => {
+    drift.set(
+      withDelay(
+        delayMs,
+        withRepeat(
+          withTiming(1, {
+            duration: STEAM_CYCLE_MS,
+            easing: Easing.inOut(Easing.sin),
+          }),
+          -1,
+          true,
+        ),
+      ),
+    )
+  }, [delayMs, drift])
+
+  const animatedProps = useAnimatedProps(() => ({
+    opacity: 0.45 + drift.get() * 0.55,
+    transform: [{ translateY: -drift.get() * 1.15 }],
+  }))
+
+  return (
+    <AnimatedG animatedProps={animatedProps}>
+      <Path d={d} fill={color} />
+    </AnimatedG>
+  )
 }

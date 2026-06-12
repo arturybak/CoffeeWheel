@@ -47,7 +47,11 @@ function AppWordmark() {
 
   return (
     <View style={styles.wordmarkRow}>
-      <CoffeeCupIcon color={theme.colors.palette.primary600} style={styles.wordmarkIcon} />
+      <CoffeeCupIcon
+        color={theme.colors.palette.primary600}
+        style={styles.wordmarkIcon}
+        size={26}
+      />
       <View style={styles.wordmarkTextRow}>
         <Text text="Coffee" weight="medium" size="md" style={themed($wordmark)} />
         <Text text="Wheel" weight="bold" size="md" style={themed($wordmark)} />
