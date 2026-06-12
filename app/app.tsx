@@ -40,6 +40,8 @@ const prefix = Linking.createURL("/")
 const config = {
   screens: {
     Wheel: "",
+    Journal: "journal",
+    Account: "account",
   },
 }
 

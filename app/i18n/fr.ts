@@ -20,6 +20,17 @@ const fr: Translations = {
       button: "Essayons à nouveau",
     },
   },
+  tabs: {
+    wheel: "Roue",
+    journal: "Journal",
+    account: "Compte",
+  },
+  journalScreen: {
+    placeholder: "Vos sessions de dégustation apparaîtront ici.",
+  },
+  accountScreen: {
+    placeholder: "Paramètres et préférences bientôt disponibles.",
+  },
   wheelScreen: {
     title: "Roue du café",
     subtitle: "Faites tourner pour découvrir les notes aromatiques",

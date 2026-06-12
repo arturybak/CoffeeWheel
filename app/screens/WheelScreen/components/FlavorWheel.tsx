@@ -19,7 +19,6 @@ import type { FlavorNode } from "@/data/flavorWheel"
 import { spaceGroteskSemiBoldAsset } from "@/theme/typography"
 
 import { WheelSegment } from "./WheelSegment"
-import { WHEEL_CONFIG } from "../constants/layout"
 import type { WheelGestureReturn } from "../hooks/useWheelGesture"
 
 const GAP_DEG = 0.25
@@ -46,6 +45,7 @@ interface FlavorWheelProps {
   cx: number
   cy: number
   canvasHeight: number
+  canvasWidth: number
   pathColors: string[]
   wheelOpacity: SharedValue<number>
   wheelScale: SharedValue<number>
@@ -87,6 +87,7 @@ export function FlavorWheel({
   cx,
   cy,
   canvasHeight,
+  canvasWidth,
   pathColors,
   wheelOpacity,
   wheelScale,
@@ -143,9 +144,7 @@ export function FlavorWheel({
 
   return (
     <GestureDetector gesture={gesture}>
-      <Canvas
-        style={[styles.canvas, { width: WHEEL_CONFIG.wheelCanvasWidth, height: canvasHeight }]}
-      >
+      <Canvas style={[styles.canvas, { width: canvasWidth, height: canvasHeight }]}>
         {/* Subtle path-history color wash emanating from the wheel center */}
         {pathColors.length > 0 && (
           <Circle cx={cx} cy={cy} r={outerR * 1.05}>

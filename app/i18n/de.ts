@@ -20,6 +20,17 @@ const de: Translations = {
       button: "Versuchen wir es noch einmal",
     },
   },
+  tabs: {
+    wheel: "Rad",
+    journal: "Journal",
+    account: "Konto",
+  },
+  journalScreen: {
+    placeholder: "Deine Verkostungssitzungen erscheinen hier.",
+  },
+  accountScreen: {
+    placeholder: "Einstellungen und Präferenzen folgen bald.",
+  },
   wheelScreen: {
     title: "Kaffeerad",
     subtitle: "Drehen, um die Geschmacksnoten zu entdecken",

@@ -48,4 +48,6 @@ export const colors = {
   error: palette.angry500,
   errorBackground: palette.angry100,
   pathTrack: palette.neutral300,
+  tabBarActive: palette.primary200,
+  tabBarInactive: palette.neutral600,
 } as const

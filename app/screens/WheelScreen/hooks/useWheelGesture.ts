@@ -10,7 +10,7 @@ import { scheduleOnRN } from "react-native-worklets"
 
 import { haptic } from "@/utils/haptics"
 
-import { WHEEL_CONFIG } from "../constants/layout"
+import type { WheelLayout } from "../constants/layout"
 import { snapWheel } from "../utils/wheelMotion"
 import {
   activeIndexFromRotation,
@@ -20,7 +20,6 @@ import {
 } from "../utils/wheelSegmentMath"
 
 const DRAG_SCALE = 0.009
-const { wheelCx, wheelCenterY, wheelInnerR, wheelOuterR } = WHEEL_CONFIG
 
 function fireSnapHaptic() {
   "worklet"
@@ -37,11 +36,14 @@ export interface WheelGestureReturn {
 export function useWheelGesture(
   itemCount: number,
   onSelectionSettled: (index: number) => void,
+  layout: WheelLayout,
 ): WheelGestureReturn {
   const rotation = useSharedValue(0)
   const isDragging = useSharedValue(false)
   const segCount = useSharedValue(itemCount)
   const rotationAtStart = useSharedValue(0)
+
+  const { wheelCx, wheelCenterY, wheelInnerR, wheelOuterR } = layout
 
   useEffect(() => {
     segCount.set(itemCount)
@@ -90,13 +92,19 @@ export function useWheelGesture(
     })
 
     return Gesture.Race(pan, tap)
-  }, [isDragging, rotation, rotationAtStart, segCount])
+  }, [
+    isDragging,
+    rotation,
+    rotationAtStart,
+    segCount,
+    wheelCenterY,
+    wheelCx,
+    wheelInnerR,
+    wheelOuterR,
+  ])
 
   const activeIndex = useDerivedValue(() => activeIndexFromRotation(rotation.get(), segCount.get()))
 
-  // Bridge to React only when the wheel is not being dragged (release, tap, drill, count change).
-  // onSelectionSettled must be a stable host fn (e.g. useState setter) — scheduleOnRN cannot
-  // serialize inline closures or useCallback wrappers.
   useAnimatedReaction(
     () => ({ index: activeIndex.get(), dragging: isDragging.get() }),
     (current, previous) => {

@@ -17,6 +17,17 @@ const en = {
       button: "Let's try this again",
     },
   },
+  tabs: {
+    wheel: "Wheel",
+    journal: "Journal",
+    account: "Account",
+  },
+  journalScreen: {
+    placeholder: "Your tasting sessions will appear here.",
+  },
+  accountScreen: {
+    placeholder: "Settings and preferences coming soon.",
+  },
   wheelScreen: {
     title: "Coffee Wheel",
     subtitle: "Spin to explore flavour notes",

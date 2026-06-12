@@ -1,13 +1,18 @@
 import { ComponentProps } from "react"
+import { BottomTabScreenProps } from "@react-navigation/bottom-tabs"
 import { NavigationContainer } from "@react-navigation/native"
-import { NativeStackScreenProps } from "@react-navigation/native-stack"
 
-export type AppStackParamList = {
+export type MainTabParamList = {
   Wheel: undefined
+  Journal: undefined
+  Account: undefined
 }
 
-export type AppStackScreenProps<T extends keyof AppStackParamList> = NativeStackScreenProps<
-  AppStackParamList,
+/** Root navigator param list — bottom tabs at the app root. */
+export type AppStackParamList = MainTabParamList
+
+export type MainTabScreenProps<T extends keyof MainTabParamList> = BottomTabScreenProps<
+  MainTabParamList,
   T
 >
 

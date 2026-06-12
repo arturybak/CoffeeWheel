@@ -20,6 +20,17 @@ const pl: Translations = {
       button: "Spróbujmy jeszcze raz",
     },
   },
+  tabs: {
+    wheel: "Koło",
+    journal: "Dziennik",
+    account: "Konto",
+  },
+  journalScreen: {
+    placeholder: "Twoje sesje degustacji pojawią się tutaj.",
+  },
+  accountScreen: {
+    placeholder: "Ustawienia i preferencje wkrótce.",
+  },
   wheelScreen: {
     title: "Koło kawy",
     subtitle: "Zakręć, aby odkryć nuty smakowe",

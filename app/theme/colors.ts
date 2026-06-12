@@ -88,4 +88,7 @@ export const colors = {
    * Empty flavor-path gradient track before any picks.
    */
   pathTrack: palette.neutral300,
+  /** Bottom tab bar tint colors (native tab bar on iOS/Android). */
+  tabBarActive: palette.primary500,
+  tabBarInactive: palette.neutral500,
 } as const

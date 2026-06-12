@@ -1,93 +1,84 @@
-import { StyleSheet, TextStyle, View, type ViewStyle } from "react-native"
+import { StyleSheet, TextStyle, View } from "react-native"
 
 import { Text } from "@/components/Text"
+import { translate } from "@/i18n/translate"
 import { useAppTheme } from "@/theme/context"
 import { spacing } from "@/theme/spacing"
 import type { ThemedStyle } from "@/theme/types"
 
 import { PathGradientTrack } from "./PathGradientTrack"
-import { PathGradientTrackPlaceholder } from "./PathGradientTrackPlaceholder"
-import { SavedSession } from "../hooks/usePracticeSession"
+import type { SavedSession } from "../hooks/usePracticeSession"
 
-interface SessionStripProps {
-  session: SavedSession | null
-  bottomInset: number
+interface LastSessionInlineProps {
+  session: SavedSession
 }
 
-export function SessionStrip({ session, bottomInset }: SessionStripProps) {
-  const { themed } = useAppTheme()
-  const pathNodes = session?.path.nodes
-  const finalNode = pathNodes?.at(-1)
-  const isPlaceholder = finalNode === undefined
+/**
+ * Compact last-session summary for the idle wheel header.
+ * Sits in the top chrome (replacing the subtitle) so the wheel stage stays clear above the tab bar.
+ */
+export function LastSessionInline({ session }: LastSessionInlineProps) {
+  const pathNodes = session.path.nodes
+  const finalNode = pathNodes.at(-1)
+
+  if (!finalNode) return null
+
+  const accessibilityLabel = `${translate("wheelScreen:lastSession")}: ${finalNode.label}`
 
   return (
-    <View style={[styles.container, { paddingBottom: bottomInset + spacing.sm }, themed($surface)]}>
+    <View accessibilityLabel={accessibilityLabel} accessibilityRole="text" style={styles.root}>
+      <PathGradientTrack nodes={pathNodes} style={styles.track} />
       <Text
-        tx="wheelScreen:lastSession"
+        text={finalNode.label}
         size="xxs"
-        weight="medium"
-        style={[themed($heading), isPlaceholder && themed($headingPlaceholder)]}
+        weight="semiBold"
+        style={[styles.label, { color: finalNode.color }]}
+        numberOfLines={1}
       />
-      <View style={themed($separator)} />
-      <View style={styles.barRow}>
-        {pathNodes && finalNode ? (
-          <PathGradientTrack nodes={pathNodes} />
-        ) : (
-          <PathGradientTrackPlaceholder />
-        )}
-        <Text
-          text={isPlaceholder ? "—" : finalNode.label}
-          preset="bold"
-          style={[
-            styles.finalLabel,
-            isPlaceholder ? themed($placeholderLabel) : { color: finalNode.color },
-          ]}
-          numberOfLines={1}
-        />
-      </View>
     </View>
   )
 }
 
-const $surface: ThemedStyle<ViewStyle> = (theme) => ({
-  borderTopColor: theme.colors.separator,
-  borderTopWidth: StyleSheet.hairlineWidth,
-})
+export function hasLastSession(session: SavedSession | null): session is SavedSession {
+  return session != null && session.path.nodes.length > 0
+}
 
-const $heading: ThemedStyle<TextStyle> = (theme) => ({
+const $idleHint: ThemedStyle<TextStyle> = (theme) => ({
   color: theme.colors.textDim,
-  letterSpacing: 0.6,
-  textTransform: "uppercase",
 })
 
-const $headingPlaceholder: ThemedStyle<TextStyle> = () => ({
-  opacity: 0.65,
-})
+/** Shown on the idle header when there is no saved session yet. */
+export function IdleWheelHint() {
+  const { themed } = useAppTheme()
 
-const $separator: ThemedStyle<ViewStyle> = (theme) => ({
-  backgroundColor: theme.colors.separator,
-  height: StyleSheet.hairlineWidth,
-  marginBottom: spacing.sm,
-  marginTop: spacing.xs,
-})
-
-const $placeholderLabel: ThemedStyle<TextStyle> = (theme) => ({
-  color: theme.colors.border,
-})
+  return <Text tx="wheelScreen:subtitle" size="xxs" style={[themed($idleHint), styles.hint]} />
+}
 
 const styles = StyleSheet.create({
-  barRow: {
+  hint: {
+    flexShrink: 1,
+    marginLeft: spacing.md,
+    textAlign: "right",
+  },
+  label: {
+    flexShrink: 0,
+    maxWidth: "46%",
+    textAlign: "right",
+  },
+  root: {
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.md,
+    flex: 1,
+    flexShrink: 1,
+    gap: spacing.sm,
+    justifyContent: "flex-end",
+    marginLeft: spacing.md,
+    minWidth: 0,
   },
-  container: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-  },
-  finalLabel: {
-    flexShrink: 0,
-    maxWidth: "38%",
-    textAlign: "right",
+  track: {
+    flexGrow: 1,
+    flexShrink: 1,
+    maxWidth: 128,
+    minWidth: 56,
   },
 })
