@@ -29,7 +29,35 @@ const fr: Translations = {
     placeholder: "Vos sessions de dégustation apparaîtront ici.",
   },
   accountScreen: {
-    placeholder: "Paramètres et préférences bientôt disponibles.",
+    appearance: {
+      title: "Apparence",
+      theme: "Thème",
+      system: "Système",
+      light: "Clair",
+      dark: "Sombre",
+    },
+    contact: {
+      title: "Contact",
+      feedback: "Envoyer un retour",
+    },
+    pro: {
+      title: "Pro",
+      label: "Coffee Wheel Pro",
+      comingSoon: "Bientôt disponible",
+    },
+    legal: {
+      title: "Mentions légales",
+      flavorWheel: "Coffee Taster's Flavor Wheel",
+      ccLicense: "Licence CC BY-NC-ND 4.0",
+      privacy: "Politique de confidentialité",
+      licenses: "Licences open source",
+      comingSoon: "Bientôt disponible",
+    },
+    footer: {
+      version: "Coffee Wheel v{{version}}",
+      attribution: "The Coffee Taster's Flavor Wheel par la SCA et WCR (©2016–2020).",
+      license: "Sous licence Creative Commons Attribution-NonCommercial-NoDerivatives 4.0.",
+    },
   },
   wheelScreen: {
     title: "Roue du café",

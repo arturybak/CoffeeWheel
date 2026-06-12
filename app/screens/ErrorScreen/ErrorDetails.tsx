@@ -1,5 +1,5 @@
 import { ErrorInfo } from "react"
-import { ScrollView, TextStyle, View, ViewStyle } from "react-native"
+import { TextStyle, View, ViewStyle } from "react-native"
 
 import { Button } from "@/components/Button"
 import { Icon } from "@/components/Icon"
@@ -23,9 +23,10 @@ export function ErrorDetails(props: ErrorDetailsProps) {
   const { themed } = useAppTheme()
   return (
     <Screen
-      preset="fixed"
+      preset="scroll"
       safeAreaEdges={["top", "bottom"]}
       contentContainerStyle={themed($contentContainer)}
+      ScrollViewProps={{ showsVerticalScrollIndicator: false }}
     >
       <View style={$topSection}>
         <Icon icon="ladybug" size={64} />
@@ -33,17 +34,14 @@ export function ErrorDetails(props: ErrorDetailsProps) {
         <Text tx="errorScreen:friendlySubtitle" />
       </View>
 
-      <ScrollView
-        style={themed($errorSection)}
-        contentContainerStyle={themed($errorSectionContentContainer)}
-      >
+      <View style={[themed($errorSection), themed($errorSectionContentContainer)]}>
         <Text style={themed($errorContent)} weight="bold" text={`${props.error}`.trim()} />
         <Text
           selectable
           style={themed($errorBacktrace)}
           text={`${props.errorInfo?.componentStack ?? ""}`.trim()}
         />
-      </ScrollView>
+      </View>
 
       <Button
         preset="reversed"
@@ -57,14 +55,15 @@ export function ErrorDetails(props: ErrorDetailsProps) {
 
 const $contentContainer: ThemedStyle<ViewStyle> = ({ spacing }) => ({
   alignItems: "center",
+  flexGrow: 1,
+  paddingBottom: spacing.xl,
   paddingHorizontal: spacing.lg,
   paddingTop: spacing.xl,
-  flex: 1,
 })
 
 const $topSection: ViewStyle = {
-  flex: 1,
   alignItems: "center",
+  width: "100%",
 }
 
 const $heading: ThemedStyle<TextStyle> = ({ colors, spacing }) => ({
@@ -73,10 +72,10 @@ const $heading: ThemedStyle<TextStyle> = ({ colors, spacing }) => ({
 })
 
 const $errorSection: ThemedStyle<ViewStyle> = ({ colors, spacing }) => ({
-  flex: 2,
+  alignSelf: "stretch",
   backgroundColor: colors.separator,
-  marginVertical: spacing.md,
   borderRadius: 6,
+  marginVertical: spacing.md,
 })
 
 const $errorSectionContentContainer: ThemedStyle<ViewStyle> = ({ spacing }) => ({

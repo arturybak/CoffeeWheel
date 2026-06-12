@@ -1,4 +1,4 @@
-import { StyleSheet, TextStyle, View } from "react-native"
+import { StyleSheet, TextStyle } from "react-native"
 
 import { TabScreenLayout } from "@/components/TabScreenLayout"
 import { Text } from "@/components/Text"
@@ -10,10 +10,8 @@ export function JournalScreen() {
   const { themed } = useAppTheme()
 
   return (
-    <TabScreenLayout>
-      <View style={styles.content}>
-        <Text tx="journalScreen:placeholder" size="sm" style={themed($placeholder)} />
-      </View>
+    <TabScreenLayout contentContainerStyle={styles.content}>
+      <Text tx="journalScreen:placeholder" size="sm" style={themed($placeholder)} />
     </TabScreenLayout>
   )
 }

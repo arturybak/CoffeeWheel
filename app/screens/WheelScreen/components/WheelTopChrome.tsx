@@ -1,7 +1,8 @@
 import { StyleSheet, View } from "react-native"
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated"
 
-import { AppHeader } from "@/components/AppHeader"
+import { AppWordmark, TAB_HEADER_HEIGHT } from "@/components/AppWordmark"
+import { Header } from "@/components/Header"
 import { PressableIcon } from "@/components/Icon"
 import type { FlavorNode } from "@/data/flavorWheel"
 import { translate } from "@/i18n/translate"
@@ -34,40 +35,46 @@ export function WheelTopChrome({
   const isIdle = path.length === 0
   const fadeStyle = useAnimatedStyle(() => ({ opacity: wheelOpacity.get() }))
 
+  if (isIdle) {
+    return (
+      <Animated.View style={fadeStyle}>
+        <Header
+          safeAreaEdges={[]}
+          titleMode="flex"
+          style={styles.header}
+          LeftActionComponent={<AppWordmark />}
+          RightActionComponent={
+            <View style={styles.rightSlot}>
+              {hasLastSession(lastSession) ? (
+                <LastSessionInline session={lastSession} />
+              ) : (
+                <IdleWheelHint />
+              )}
+            </View>
+          }
+        />
+      </Animated.View>
+    )
+  }
+
   return (
     <Animated.View style={fadeStyle}>
-      <AppHeader
-        left={
-          isIdle ? undefined : (
-            <PressableIcon
-              accessibilityLabel={translate("common:back")}
-              accessibilityRole="button"
-              color={theme.colors.textDim}
-              containerStyle={styles.backButton}
-              hitSlop={spacing.xs}
-              icon="back"
-              onPress={onPopPathLevel}
-              size={BACK_ICON_SIZE}
-            />
-          )
-        }
-        title={isIdle ? undefined : <PathGradientTrack nodes={path} />}
-        right={
-          isIdle ? (
-            hasLastSession(lastSession) ? (
-              <LastSessionInline session={lastSession} />
-            ) : (
-              <IdleWheelHint />
-            )
-          ) : undefined
-        }
-      >
-        {isIdle ? null : (
-          <View style={styles.labelRow}>
-            <FlavorPathLabels nodes={path} onSegmentPress={onNavigateTo} />
-          </View>
-        )}
-      </AppHeader>
+      <View style={styles.drillHeader}>
+        <PressableIcon
+          accessibilityLabel={translate("common:back")}
+          accessibilityRole="button"
+          color={theme.colors.textDim}
+          containerStyle={styles.backButton}
+          hitSlop={spacing.xs}
+          icon="back"
+          onPress={onPopPathLevel}
+          size={BACK_ICON_SIZE}
+        />
+        <PathGradientTrack nodes={path} style={styles.drillTrack} />
+      </View>
+      <View style={styles.labelRow}>
+        <FlavorPathLabels nodes={path} onSegmentPress={onNavigateTo} />
+      </View>
     </Animated.View>
   )
 }
@@ -76,8 +83,26 @@ const styles = StyleSheet.create({
   backButton: {
     marginRight: spacing.xs,
   },
+  drillHeader: {
+    alignItems: "center",
+    flexDirection: "row",
+    minHeight: TAB_HEADER_HEIGHT,
+    paddingHorizontal: spacing.md,
+  },
+  drillTrack: {
+    flex: 1,
+    minWidth: 0,
+  },
+  header: {
+    height: TAB_HEADER_HEIGHT,
+  },
   labelRow: {
     marginTop: spacing.xxs,
-    paddingLeft: BACK_ICON_SIZE + spacing.xs + 2,
+    paddingLeft: spacing.md + BACK_ICON_SIZE + spacing.xs + 2,
+  },
+  rightSlot: {
+    flex: 1,
+    minWidth: 0,
+    paddingRight: spacing.md,
   },
 })

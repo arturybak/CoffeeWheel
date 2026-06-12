@@ -54,6 +54,11 @@ export interface HeaderProps {
    */
   titleTx?: TextProps["tx"]
   /**
+   * Custom title element if the built in title props don't suffice.
+   * Overrides `title` and `titleTx`.
+   */
+  TitleComponent?: ReactElement
+  /**
    * Optional options to pass to i18n. Useful for interpolation
    * as well as explicitly setting locale or translation fallbacks.
    */
@@ -170,6 +175,7 @@ export function Header(props: HeaderProps) {
     rightTx,
     rightTxOptions,
     safeAreaEdges = ["top"],
+    TitleComponent,
     title,
     titleMode = "center",
     titleTx,
@@ -198,22 +204,34 @@ export function Header(props: HeaderProps) {
           ActionComponent={LeftActionComponent}
         />
 
-        {!!titleContent && (
+        {TitleComponent ? (
           <View
             style={[
-              $titleWrapperPointerEvents,
               titleMode === "center" && themed($titleWrapperCenter),
               titleMode === "flex" && $titleWrapperFlex,
               $titleContainerStyleOverride,
             ]}
           >
-            <Text
-              weight="medium"
-              size="md"
-              text={titleContent}
-              style={[$title, $titleStyleOverride]}
-            />
+            {TitleComponent}
           </View>
+        ) : (
+          !!titleContent && (
+            <View
+              style={[
+                $titleWrapperPointerEvents,
+                titleMode === "center" && themed($titleWrapperCenter),
+                titleMode === "flex" && $titleWrapperFlex,
+                $titleContainerStyleOverride,
+              ]}
+            >
+              <Text
+                weight="medium"
+                size="md"
+                text={titleContent}
+                style={[$title, $titleStyleOverride]}
+              />
+            </View>
+          )
         )}
 
         <HeaderAction

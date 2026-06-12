@@ -26,7 +26,35 @@ const en = {
     placeholder: "Your tasting sessions will appear here.",
   },
   accountScreen: {
-    placeholder: "Settings and preferences coming soon.",
+    appearance: {
+      title: "Appearance",
+      theme: "Theme",
+      system: "System",
+      light: "Light",
+      dark: "Dark",
+    },
+    contact: {
+      title: "Contact",
+      feedback: "Send feedback",
+    },
+    pro: {
+      title: "Pro",
+      label: "Coffee Wheel Pro",
+      comingSoon: "Coming soon",
+    },
+    legal: {
+      title: "Legal",
+      flavorWheel: "Coffee Taster's Flavor Wheel",
+      ccLicense: "CC BY-NC-ND 4.0 License",
+      privacy: "Privacy policy",
+      licenses: "Open-source licenses",
+      comingSoon: "Coming soon",
+    },
+    footer: {
+      version: "Coffee Wheel v{{version}}",
+      attribution: "The Coffee Taster's Flavor Wheel by the SCA and WCR (©2016–2020).",
+      license: "Licensed under Creative Commons Attribution-NonCommercial-NoDerivatives 4.0.",
+    },
   },
   wheelScreen: {
     title: "Coffee Wheel",

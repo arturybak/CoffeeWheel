@@ -32,7 +32,10 @@ export type ThemeContextType = {
   navigationTheme: NavTheme
   setThemeContextOverride: (newTheme: ThemeContextModeT) => void
   theme: Theme
+  /** Resolved light/dark palette in use. */
   themeContext: ImmutableThemeContextModeT
+  /** Saved preference: undefined follows the OS, otherwise light or dark. */
+  themePreference: ThemeContextModeT
   themed: ThemedFnT
 }
 
@@ -78,10 +81,16 @@ export const ThemeProvider: FC<PropsWithChildren<ThemeProviderProps>> = ({
    * themeScheme is the value from MMKV. If undefined, we fall back to the system theme
    * systemColorScheme is the value from the device. If undefined, we fall back to "light"
    */
+  const themePreference: ThemeContextModeT = useMemo(() => {
+    if (initialContext) return initialContext
+    if (!themeScheme) return undefined
+    return themeScheme === "dark" ? "dark" : "light"
+  }, [initialContext, themeScheme])
+
   const themeContext: ImmutableThemeContextModeT = useMemo(() => {
-    const t = initialContext || themeScheme || (!!systemColorScheme ? systemColorScheme : "light")
+    const t = themePreference ?? systemColorScheme ?? "light"
     return t === "dark" ? "dark" : "light"
-  }, [initialContext, themeScheme, systemColorScheme])
+  }, [themePreference, systemColorScheme])
 
   const navigationTheme: NavTheme = useMemo(() => {
     switch (themeContext) {
@@ -125,6 +134,7 @@ export const ThemeProvider: FC<PropsWithChildren<ThemeProviderProps>> = ({
     navigationTheme,
     theme,
     themeContext,
+    themePreference,
     setThemeContextOverride,
     themed,
   }
