@@ -1,16 +1,7 @@
 import { useMemo } from "react"
 import { StyleSheet } from "react-native"
-import {
-  Canvas,
-  Circle,
-  Group,
-  Path,
-  RadialGradient,
-  Skia,
-  useFont,
-  vec,
-} from "@shopify/react-native-skia"
-import type { Transforms3d } from "@shopify/react-native-skia"
+import { Canvas, Group, Path, Skia, useFont, vec } from "@shopify/react-native-skia"
+import type { SkPath } from "@shopify/react-native-skia"
 import { GestureDetector } from "react-native-gesture-handler"
 import { type SharedValue, useDerivedValue } from "react-native-reanimated"
 
@@ -19,6 +10,7 @@ import { spaceGroteskSemiBoldAsset } from "@/theme/typography"
 
 import { WheelSegment } from "./WheelSegment"
 import type { WheelGestureReturn } from "../hooks/useWheelGesture"
+import { colorAtSegmentIndex } from "../utils/wheelSegmentMath"
 
 const GAP_DEG = 0.25
 const LABEL_FONT_SIZE = 14
@@ -26,7 +18,7 @@ const NEEDLE_GAP = 8
 const NEEDLE_WIDTH = 10
 const NEEDLE_HALF_H = 6
 
-function buildNeedlePath(outerR: number, cy: number): ReturnType<typeof Skia.Path.Make> {
+function buildNeedlePath(outerR: number, cy: number): SkPath {
   const tipX = outerR + NEEDLE_GAP
   const baseX = tipX + NEEDLE_WIDTH
   const path = Skia.Path.Make()
@@ -45,7 +37,6 @@ interface FlavorWheelProps {
   cy: number
   canvasHeight: number
   canvasWidth: number
-  pathColors: string[]
   wheelOpacity: SharedValue<number>
   wheelScale: SharedValue<number>
   gestureHook: WheelGestureReturn
@@ -58,7 +49,7 @@ function buildSegmentPath(
   innerR: number,
   cx: number,
   cy: number,
-): ReturnType<typeof Skia.Path.Make> {
+): SkPath {
   const segAngle = (2 * Math.PI) / n
   const gapRad = (GAP_DEG * Math.PI) / 180
   const startA = i * segAngle - segAngle / 2 + gapRad
@@ -80,19 +71,13 @@ function buildSegmentPath(
 }
 
 interface WheelNeedleProps {
-  needlePath: ReturnType<typeof Skia.Path.Make>
+  needlePath: SkPath
   activeIndex: SharedValue<number>
   segmentColors: string[]
 }
 
 function WheelNeedle({ needlePath, activeIndex, segmentColors }: WheelNeedleProps) {
-  const needleColor = useDerivedValue(() => {
-    const n = segmentColors.length
-    if (n === 0) return "#000000"
-    const idx = activeIndex.get()
-    const safe = ((idx % n) + n) % n
-    return segmentColors[safe]
-  })
+  const needleColor = useDerivedValue(() => colorAtSegmentIndex(segmentColors, activeIndex.get()))
 
   return <Path path={needlePath} color={needleColor} />
 }
@@ -105,7 +90,6 @@ export function FlavorWheel({
   cy,
   canvasHeight,
   canvasWidth,
-  pathColors,
   wheelOpacity,
   wheelScale,
   gestureHook,
@@ -126,69 +110,40 @@ export function FlavorWheel({
     [n, outerR, innerR, cx, cy],
   )
 
-  const gradientColors = useMemo<string[]>(() => {
-    if (pathColors.length === 0) return ["transparent"]
-    const stops = pathColors.map((c, i) => {
-      const alphaHex = Math.max(8, 44 - i * 10)
-        .toString(16)
-        .padStart(2, "0")
-      return c + alphaHex
-    })
-    stops.push("transparent")
-    return stops
-  }, [pathColors])
-
-  const gradientPositions = useMemo<number[]>(() => {
-    const len = gradientColors.length
-    if (len <= 1) return [1]
-    return gradientColors.map((_, i) => i / (len - 1))
-  }, [gradientColors])
-
-  const spinTransform = useDerivedValue<Transforms3d>(() => [{ rotate: rotation.get() }])
-  const scaleTransform = useDerivedValue<Transforms3d>(() => [{ scale: wheelScale.get() }])
+  const spinTransform = useDerivedValue(() => [{ rotate: rotation.get() }])
+  const scaleTransform = useDerivedValue(() => [{ scale: wheelScale.get() }])
 
   return (
     <GestureDetector gesture={gesture}>
       <Canvas style={[styles.canvas, { width: canvasWidth, height: canvasHeight }]}>
-        {/* Subtle path-history color wash emanating from the wheel center */}
-        {pathColors.length > 0 && (
-          <Circle cx={cx} cy={cy} r={outerR * 1.05}>
-            <RadialGradient
-              c={vec(cx, cy)}
-              r={outerR * 1.05}
-              colors={gradientColors}
-              positions={gradientPositions}
-            />
-          </Circle>
-        )}
-
-        {/* Wheel: scale transition + rotation */}
-        <Group transform={scaleTransform} origin={vec(cx, cy)} opacity={wheelOpacity}>
-          <Group transform={spinTransform} origin={vec(cx, cy)}>
-            {items.map((item, i) => (
-              <WheelSegment
-                key={item.id}
-                item={item}
-                segmentPath={segmentPaths[i]}
-                segmentIndex={i}
-                activeIndex={activeIndex}
-                midAngle={i * segAngle}
-                cx={cx}
-                cy={cy}
-                labelR={labelR}
-                labelFont={labelFont}
-              />
-            ))}
+        <Group opacity={wheelOpacity}>
+          <Group transform={scaleTransform} origin={vec(cx, cy)}>
+            <Group transform={spinTransform} origin={vec(cx, cy)}>
+              {items.map((item, i) => (
+                <WheelSegment
+                  key={item.id}
+                  item={item}
+                  segmentPath={segmentPaths[i]}
+                  segmentIndex={i}
+                  activeIndex={activeIndex}
+                  midAngle={i * segAngle}
+                  cx={cx}
+                  cy={cy}
+                  labelR={labelR}
+                  labelFont={labelFont}
+                />
+              ))}
+            </Group>
           </Group>
-        </Group>
 
-        {n > 0 && (
-          <WheelNeedle
-            needlePath={needlePath}
-            activeIndex={activeIndex}
-            segmentColors={segmentColors}
-          />
-        )}
+          {n > 0 && (
+            <WheelNeedle
+              needlePath={needlePath}
+              activeIndex={activeIndex}
+              segmentColors={segmentColors}
+            />
+          )}
+        </Group>
       </Canvas>
     </GestureDetector>
   )

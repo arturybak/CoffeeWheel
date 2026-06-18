@@ -9,11 +9,12 @@ import { FlavorWheel } from "./components/FlavorWheel"
 import { WheelTopChrome } from "./components/WheelTopChrome"
 import { computeWheelLayout, estimateStageHeight } from "./constants/layout"
 import { usePracticeSession } from "./hooks/usePracticeSession"
+import { useSettledSegmentIndex } from "./hooks/useSettledSegmentIndex"
 import { useWheelGesture } from "./hooks/useWheelGesture"
 import { useWheelState } from "./hooks/useWheelState"
 import { useWheelTransitions } from "./hooks/useWheelTransitions"
 import { buildTastingPath } from "./utils/buildTastingPath"
-import { snapWheel } from "./utils/wheelMotion"
+import { snapWheelToOrigin } from "./utils/wheelMotion"
 
 export function WheelScreen() {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions()
@@ -22,38 +23,37 @@ export function WheelScreen() {
   const { activePath, currentItems, drillIn, navigateBack, popPathLevel, resetToRoot, isLeaf } =
     useWheelState()
   const { saveSession, savePulse, latestSession } = usePracticeSession()
-  const [activeSegmentIndex, setActiveSegmentIndex] = useState(0)
 
   const wheelLayout = useMemo(
     () => computeWheelLayout(screenWidth, stageHeight || estimateStageHeight(screenHeight)),
     [screenWidth, screenHeight, stageHeight],
   )
 
-  const resetActiveSegment = useCallback(() => setActiveSegmentIndex(0), [])
+  const gestureHook = useWheelGesture(currentItems.length, wheelLayout)
+  const { rotation, isDragging, activeIndex, settledIndex } = gestureHook
 
-  const gestureHook = useWheelGesture(currentItems.length, setActiveSegmentIndex, wheelLayout)
-  const { rotation, isDragging } = gestureHook
+  const settledSegmentIndex = useSettledSegmentIndex(settledIndex)
+  const heroNode = currentItems[settledSegmentIndex] ?? null
 
   const transitions = useWheelTransitions({
     drillIn,
     navigateBack,
     popPathLevel,
     resetToRoot,
+    pathDepth: activePath.length,
     rotation,
-    resetActiveSegment,
+    settledIndex,
   })
 
   const {
     wheelOpacity,
     wheelScale,
+    chromeOpacity,
     requestDrillIn,
     requestNavigateBack,
     requestPopPathLevel,
     requestResetToRoot,
   } = transitions
-
-  const activeNode = currentItems[activeSegmentIndex] ?? null
-  const pathColors = useMemo(() => activePath.map((n) => n.color), [activePath])
 
   const handleStageLayout = useCallback((event: LayoutChangeEvent) => {
     const nextHeight = event.nativeEvent.layout.height
@@ -61,39 +61,31 @@ export function WheelScreen() {
   }, [])
 
   const handleGoDeeper = useCallback(() => {
-    const node = currentItems[activeSegmentIndex]
+    const node = currentItems[settledIndex.get()]
     if (!node || isLeaf(node)) return
     requestDrillIn(node)
-  }, [currentItems, activeSegmentIndex, isLeaf, requestDrillIn])
+  }, [currentItems, settledIndex, isLeaf, requestDrillIn])
 
   const handleSave = useCallback(() => {
-    if (!activeNode) return
-    const path = buildTastingPath(activePath, activeNode)
+    const node = currentItems[settledIndex.get()]
+    if (!node) return
+    const path = buildTastingPath(activePath, node)
     saveSession(path)
     haptic.save()
 
     if (activePath.length > 0) {
       requestResetToRoot({ haptic: false })
-    } else if (activeSegmentIndex !== 0) {
-      resetActiveSegment()
-      snapWheel(rotation, 0)
+    } else if (settledIndex.get() !== 0) {
+      snapWheelToOrigin(rotation, settledIndex)
     }
-  }, [
-    activeNode,
-    activePath,
-    activeSegmentIndex,
-    saveSession,
-    requestResetToRoot,
-    resetActiveSegment,
-    rotation,
-  ])
+  }, [activePath, currentItems, requestResetToRoot, rotation, saveSession, settledIndex])
 
   return (
     <TabScreenLayout
       topChrome={
         <WheelTopChrome
           path={activePath}
-          wheelOpacity={wheelOpacity}
+          chromeOpacity={chromeOpacity}
           lastSession={latestSession}
           onPopPathLevel={requestPopPathLevel}
           onNavigateTo={requestNavigateBack}
@@ -119,7 +111,6 @@ export function WheelScreen() {
             cy={wheelLayout.wheelCenterY}
             canvasHeight={wheelLayout.wheelCanvasHeight}
             canvasWidth={wheelLayout.wheelCanvasWidth}
-            pathColors={pathColors}
             wheelOpacity={wheelOpacity}
             wheelScale={wheelScale}
             gestureHook={gestureHook}
@@ -141,10 +132,12 @@ export function WheelScreen() {
             items={currentItems}
             rotation={rotation}
             wheelOpacity={wheelOpacity}
-            node={activeNode}
+            node={heroNode}
             pathDepth={activePath.length}
-            isLeaf={activeNode != null && isLeaf(activeNode)}
+            isLeaf={heroNode != null && isLeaf(heroNode)}
             isDragging={isDragging}
+            activeIndex={activeIndex}
+            settledIndex={settledIndex}
             savePulse={savePulse}
             onGoDeeper={handleGoDeeper}
             onSave={handleSave}

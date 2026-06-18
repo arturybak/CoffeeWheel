@@ -1,10 +1,10 @@
 import { useCallback } from "react"
-import { type SharedValue, useSharedValue } from "react-native-reanimated"
+import { type SharedValue, useSharedValue, withTiming } from "react-native-reanimated"
 
 import type { FlavorNode } from "@/data/flavorWheel"
 import { haptic } from "@/utils/haptics"
 
-import { WHEEL_LEVEL_SCALE } from "../constants/motion"
+import { WHEEL_LEVEL_SCALE, MOTION } from "../constants/motion"
 import { runWheelEnter, runWheelExit } from "../utils/wheelMotion"
 
 interface UseWheelTransitionsParams {
@@ -12,13 +12,15 @@ interface UseWheelTransitionsParams {
   navigateBack: (index: number) => void
   popPathLevel: () => void
   resetToRoot: () => void
+  pathDepth: number
   rotation: SharedValue<number>
-  resetActiveSegment: () => void
+  settledIndex: SharedValue<number>
 }
 
 export interface WheelTransitions {
   wheelOpacity: SharedValue<number>
   wheelScale: SharedValue<number>
+  chromeOpacity: SharedValue<number>
   requestDrillIn: (node: FlavorNode) => void
   requestNavigateBack: (index: number) => void
   requestPopPathLevel: () => void
@@ -30,48 +32,59 @@ export function useWheelTransitions({
   navigateBack,
   popPathLevel,
   resetToRoot,
+  pathDepth,
   rotation,
-  resetActiveSegment,
+  settledIndex,
 }: UseWheelTransitionsParams): WheelTransitions {
   const wheelOpacity = useSharedValue(1)
   const wheelScale = useSharedValue(1)
+  const chromeOpacity = useSharedValue(1)
 
   const transition = useCallback(
     (
       scales: (typeof WHEEL_LEVEL_SCALE)[keyof typeof WHEEL_LEVEL_SCALE],
+      fadeChrome: boolean,
       onMidpoint: () => void,
       hapticFn?: () => void,
     ) => {
+      if (fadeChrome) chromeOpacity.set(withTiming(0, { duration: MOTION.wheelOutMs }))
+      else chromeOpacity.set(1)
       runWheelExit(wheelOpacity, wheelScale, scales.exit, () => {
         onMidpoint()
         rotation.set(0)
-        resetActiveSegment()
+        settledIndex.set(0)
         hapticFn?.()
-        runWheelEnter(wheelOpacity, wheelScale, scales.enter)
+        requestAnimationFrame(() => {
+          runWheelEnter(wheelOpacity, wheelScale, scales.enter)
+          chromeOpacity.set(withTiming(1, { duration: MOTION.wheelInMs }))
+        })
       })
     },
-    [wheelOpacity, wheelScale, rotation, resetActiveSegment],
+    [chromeOpacity, wheelOpacity, wheelScale, rotation, settledIndex],
   )
 
   const requestDrillIn = useCallback(
-    (node: FlavorNode) => transition(WHEEL_LEVEL_SCALE.drill, () => drillIn(node), haptic.drill),
-    [transition, drillIn],
+    (node: FlavorNode) =>
+      transition(WHEEL_LEVEL_SCALE.drill, pathDepth === 0, () => drillIn(node), haptic.drill),
+    [transition, drillIn, pathDepth],
   )
 
   const requestNavigateBack = useCallback(
-    (index: number) => transition(WHEEL_LEVEL_SCALE.back, () => navigateBack(index), haptic.back),
+    (index: number) =>
+      transition(WHEEL_LEVEL_SCALE.back, false, () => navigateBack(index), haptic.back),
     [transition, navigateBack],
   )
 
   const requestPopPathLevel = useCallback(
-    () => transition(WHEEL_LEVEL_SCALE.back, popPathLevel, haptic.back),
-    [transition, popPathLevel],
+    () => transition(WHEEL_LEVEL_SCALE.back, pathDepth <= 1, popPathLevel, haptic.back),
+    [transition, pathDepth, popPathLevel],
   )
 
   const requestResetToRoot = useCallback(
     (options?: { haptic?: boolean }) =>
       transition(
         WHEEL_LEVEL_SCALE.back,
+        true,
         resetToRoot,
         options?.haptic !== false ? haptic.back : undefined,
       ),
@@ -81,6 +94,7 @@ export function useWheelTransitions({
   return {
     wheelOpacity,
     wheelScale,
+    chromeOpacity,
     requestDrillIn,
     requestNavigateBack,
     requestPopPathLevel,

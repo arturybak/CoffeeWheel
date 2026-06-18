@@ -25,16 +25,17 @@ export function PathGradientTrack({ nodes, style }: PathGradientTrackProps) {
         colors={colors}
         end={{ x: 1, y: 0.5 }}
         start={{ x: 0, y: 0.5 }}
-        style={styles.track}
+        style={styles.gradient}
       />
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  track: {
+  gradient: {
     borderRadius: PATH_GRADIENT_TRACK_RADIUS,
     height: PATH_GRADIENT_TRACK_HEIGHT,
+    width: "100%",
   },
   wrap: {
     flex: 1,

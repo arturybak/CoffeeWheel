@@ -63,7 +63,7 @@ const en = {
     depthNarrowing: "Narrowing",
     depthSpecific: "Specific",
     goDeeper: "Go deeper",
-    saveToSession: "Save to session",
+    saveToSession: "Save session",
     lastSession: "Last session",
   },
 }

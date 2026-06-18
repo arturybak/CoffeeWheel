@@ -16,7 +16,7 @@ import type { SavedSession } from "../hooks/usePracticeSession"
 
 interface WheelTopChromeProps {
   path: FlavorNode[]
-  wheelOpacity: SharedValue<number>
+  chromeOpacity: SharedValue<number>
   lastSession: SavedSession | null
   onPopPathLevel: () => void
   onNavigateTo: (index: number) => void
@@ -26,14 +26,14 @@ const BACK_ICON_SIZE = 20
 
 export function WheelTopChrome({
   path,
-  wheelOpacity,
+  chromeOpacity,
   lastSession,
   onPopPathLevel,
   onNavigateTo,
 }: WheelTopChromeProps) {
   const { theme } = useAppTheme()
   const isIdle = path.length === 0
-  const fadeStyle = useAnimatedStyle(() => ({ opacity: wheelOpacity.get() }))
+  const fadeStyle = useAnimatedStyle(() => ({ opacity: chromeOpacity.get() }))
 
   if (isIdle) {
     return (
@@ -86,7 +86,6 @@ const styles = StyleSheet.create({
   drillHeader: {
     alignItems: "center",
     flexDirection: "row",
-    minHeight: TAB_HEADER_HEIGHT,
     paddingHorizontal: spacing.md,
   },
   drillTrack: {
@@ -97,7 +96,7 @@ const styles = StyleSheet.create({
     height: TAB_HEADER_HEIGHT,
   },
   labelRow: {
-    marginTop: spacing.xxs,
+    marginTop: spacing.xxxs,
     paddingLeft: spacing.md + BACK_ICON_SIZE + spacing.xs + 2,
   },
   rightSlot: {

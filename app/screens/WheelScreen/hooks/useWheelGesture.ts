@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from "react"
+import { useEffect, useMemo } from "react"
 import { Platform } from "react-native"
 import { Gesture } from "react-native-gesture-handler"
 import { Presets } from "react-native-pulsar"
@@ -8,10 +8,9 @@ import {
   useDerivedValue,
   useSharedValue,
 } from "react-native-reanimated"
-import { scheduleOnRN } from "react-native-worklets"
 
 import type { WheelLayout } from "../constants/layout"
-import { snapWheel } from "../utils/wheelMotion"
+import { snapWheelAndCommitSelection } from "../utils/wheelMotion"
 import {
   activeIndexFromRotation,
   nearestSnapRotation,
@@ -29,38 +28,46 @@ function wheelSegmentTick() {
 
 export interface WheelGestureReturn {
   rotation: SharedValue<number>
+  /** Live segment under the needle — follows rotation during drag and snap. */
   activeIndex: SharedValue<number>
+  /** Committed selection — updated once when a snap animation finishes. */
+  settledIndex: SharedValue<number>
   isDragging: SharedValue<boolean>
   gesture: ReturnType<typeof Gesture.Race>
 }
 
-export function useWheelGesture(
-  itemCount: number,
-  onSelectionSettled: (index: number) => void,
-  layout: WheelLayout,
-): WheelGestureReturn {
+export function useWheelGesture(itemCount: number, layout: WheelLayout): WheelGestureReturn {
   const rotation = useSharedValue(0)
+  const settledIndex = useSharedValue(0)
   const isDragging = useSharedValue(false)
   const hapticsOn = useSharedValue(false)
   const segCount = useSharedValue(itemCount)
   const rotationAtStart = useSharedValue(0)
 
-  const onSelectionSettledRef = useRef(onSelectionSettled)
-  onSelectionSettledRef.current = onSelectionSettled
-
-  const notifySelectionSettled = useCallback((index: number) => {
-    onSelectionSettledRef.current(index)
-  }, [])
-
   const { wheelCx, wheelCenterY, wheelInnerR, wheelOuterR } = layout
+
+  const { snapTo, snapToNearest } = useMemo(() => {
+    const snapTo = (to: number) => {
+      "worklet"
+      snapWheelAndCommitSelection(rotation, to, segCount, settledIndex, hapticsOn)
+    }
+
+    const snapToNearest = () => {
+      "worklet"
+      const n = segCount.get()
+      if (n === 0) return
+      snapTo(nearestSnapRotation(rotation.get(), n))
+    }
+
+    return { snapTo, snapToNearest }
+  }, [hapticsOn, rotation, segCount, settledIndex])
 
   useEffect(() => {
     hapticsOn.set(false)
     segCount.set(itemCount)
-    if (itemCount > 0) {
-      snapWheel(rotation, nearestSnapRotation(rotation.get(), itemCount))
-    }
-  }, [hapticsOn, itemCount, rotation, segCount])
+    settledIndex.set(0)
+    if (itemCount > 0) snapToNearest()
+  }, [hapticsOn, itemCount, segCount, settledIndex, snapToNearest])
 
   const gesture = useMemo(() => {
     const pan = Gesture.Pan()
@@ -73,11 +80,7 @@ export function useWheelGesture(
         isDragging.set(true)
         rotation.set(rotationAtStart.get() + e.translationY * DRAG_SCALE)
       })
-      .onEnd(() => {
-        const n = segCount.get()
-        if (n === 0) return
-        snapWheel(rotation, nearestSnapRotation(rotation.get(), n), () => hapticsOn.set(false))
-      })
+      .onEnd(snapToNearest)
       .onFinalize(() => isDragging.set(false))
 
     const tap = Gesture.Tap().onEnd((e) => {
@@ -100,7 +103,7 @@ export function useWheelGesture(
       if (targetRotation === null) return
 
       hapticsOn.set(true)
-      snapWheel(rotation, targetRotation, () => hapticsOn.set(false))
+      snapTo(targetRotation)
     })
 
     return Gesture.Race(pan, tap)
@@ -110,6 +113,8 @@ export function useWheelGesture(
     rotation,
     rotationAtStart,
     segCount,
+    snapTo,
+    snapToNearest,
     wheelCenterY,
     wheelCx,
     wheelInnerR,
@@ -126,16 +131,5 @@ export function useWheelGesture(
     },
   )
 
-  useAnimatedReaction(
-    () => ({ index: activeIndex.get(), dragging: isDragging.get() }),
-    (current, previous) => {
-      if (previous === null || current.dragging) return
-      if (previous.dragging || current.index !== previous.index) {
-        scheduleOnRN(notifySelectionSettled, current.index)
-      }
-    },
-    [notifySelectionSettled],
-  )
-
-  return { rotation, activeIndex, isDragging, gesture }
+  return { rotation, activeIndex, settledIndex, isDragging, gesture }
 }

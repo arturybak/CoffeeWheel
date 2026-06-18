@@ -1,6 +1,9 @@
 export const MOTION = {
   spring: { damping: 20, stiffness: 200 },
-  heroEnterMs: 220,
+  heroSpring: { damping: 36, stiffness: 110, mass: 1 },
+  breadcrumbEnterMs: 260,
+  breadcrumbExitMs: 190,
+  breadcrumbSlideX: 10,
   savePulseScale: 1.07,
   wheelOutMs: 100,
   wheelInMs: 180,

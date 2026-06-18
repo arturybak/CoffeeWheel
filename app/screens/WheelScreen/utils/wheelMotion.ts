@@ -9,6 +9,7 @@ import { scheduleOnRN } from "react-native-worklets"
 
 import { spacing } from "@/theme/spacing"
 
+import { activeIndexFromRotation } from "./wheelSegmentMath"
 import { MOTION } from "../constants/motion"
 
 const ease = Easing.out(Easing.cubic)
@@ -35,31 +36,46 @@ export function runWheelEnter(
   scale.set(withTiming(1, wheelIn))
 }
 
-export function snapWheel(rotation: SharedValue<number>, to: number, onComplete?: () => void) {
+function snapWheel(rotation: SharedValue<number>, to: number, hapticsOn?: SharedValue<boolean>) {
   "worklet"
   rotation.set(
     withSpring(to, MOTION.wheelSnapSpring, (finished) => {
-      if (finished) {
-        onComplete?.()
-      }
+      if (!finished) return
+      hapticsOn?.set(false)
     }),
   )
+}
+
+/** Snap to `to` and commit settled segment index immediately; spring only animates rotation. */
+export function snapWheelAndCommitSelection(
+  rotation: SharedValue<number>,
+  to: number,
+  segCount: SharedValue<number>,
+  settledIndex: SharedValue<number>,
+  hapticsOn: SharedValue<boolean>,
+) {
+  "worklet"
+  settledIndex.set(activeIndexFromRotation(to, segCount.get()))
+  snapWheel(rotation, to, hapticsOn)
+}
+
+/** Snap back to origin; settled index resets immediately, not when spring finishes. */
+export function snapWheelToOrigin(
+  rotation: SharedValue<number>,
+  settledIndex: SharedValue<number>,
+) {
+  "worklet"
+  settledIndex.set(0)
+  snapWheel(rotation, 0)
 }
 
 export function springUi(value: SharedValue<number>, to: number) {
   value.set(withSpring(to, MOTION.spring))
 }
 
-export function playHeroMotion(
-  opacity: SharedValue<number>,
-  translateY: SharedValue<number>,
-  initial: boolean,
-) {
-  translateY.set(initial ? spacing.sm : spacing.xs)
-  translateY.set(withSpring(0, MOTION.spring))
-  if (!initial) return
-  opacity.set(0)
-  opacity.set(withTiming(1, { duration: MOTION.heroEnterMs }))
+export function playHeroMotion(translateY: SharedValue<number>) {
+  translateY.set(spacing.xxxs)
+  translateY.set(withSpring(0, MOTION.heroSpring))
 }
 
 export function playSavePulse(scale: SharedValue<number>) {

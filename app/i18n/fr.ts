@@ -66,7 +66,7 @@ const fr: Translations = {
     depthNarrowing: "Restriction",
     depthSpecific: "Spécifique",
     goDeeper: "Approfondir",
-    saveToSession: "Enregistrer dans la session",
+    saveToSession: "Enregistrer la session",
     lastSession: "Dernière session",
   },
 }

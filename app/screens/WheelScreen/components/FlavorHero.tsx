@@ -1,22 +1,29 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useMemo, useRef } from "react"
 import { Pressable, StyleSheet, TextStyle, ViewStyle } from "react-native"
 import Animated, {
   type SharedValue,
+  useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
 } from "react-native-reanimated"
 
 import { Text } from "@/components/Text"
 import type { FlavorNode } from "@/data/flavorWheel"
+import { translate } from "@/i18n/translate"
 import { useAppTheme } from "@/theme/context"
 import { spacing } from "@/theme/spacing"
 import type { ThemedStyle } from "@/theme/types"
+import { typography } from "@/theme/typography"
 import { wheelReadableText } from "@/theme/wheelContrast"
 
 import { getDepthLabelTx } from "../utils/getDepthLabel"
 import { getSegmentLabelColor } from "../utils/getSegmentLabelColor"
 import { playHeroMotion, playSavePulse, springUi } from "../utils/wheelMotion"
-import { segmentRowOffset } from "../utils/wheelSegmentMath"
+import {
+  colorAtSegmentIndex,
+  leafAtSegmentIndex,
+  segmentRowOffset,
+} from "../utils/wheelSegmentMath"
 
 const ROW_HEIGHT = 44 // heading preset line height
 const LABEL_MIN_FONT_SCALE = 0.8
@@ -29,12 +36,23 @@ interface FlavorHeroProps {
   pathDepth: number
   isLeaf: boolean
   isDragging: SharedValue<boolean>
+  activeIndex: SharedValue<number>
+  settledIndex: SharedValue<number>
   savePulse: number
   onGoDeeper: () => void
   onSave: () => void
 }
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
+
+function isInteractionBlocked(
+  isDragging: SharedValue<boolean>,
+  activeIndex: SharedValue<number>,
+  settledIndex: SharedValue<number>,
+) {
+  "worklet"
+  return isDragging.get() || activeIndex.get() !== settledIndex.get()
+}
 
 function DrumRow({
   item,
@@ -81,22 +99,28 @@ export function FlavorHero({
   pathDepth,
   isLeaf,
   isDragging,
+  activeIndex,
+  settledIndex,
   savePulse,
   onGoDeeper,
   onSave,
 }: FlavorHeroProps) {
-  const { themed } = useAppTheme()
-  const opacity = useSharedValue(0)
-  const translateY = useSharedValue<number>(spacing.sm)
+  const { themed, theme } = useAppTheme()
+  const disabledButtonBg = theme.colors.palette.neutral200
+  const disabledButtonBorder = theme.colors.border
+  const disabledButtonText = theme.colors.textDim
+  const translateY = useSharedValue(0)
   const nameScale = useSharedValue(1)
   const primaryScale = useSharedValue(1)
-  const isFirstLevel = useRef(true)
+  const skipPathEnter = useRef(true)
 
   useEffect(() => {
     if (!node) return
-    const initial = isFirstLevel.current
-    isFirstLevel.current = false
-    playHeroMotion(opacity, translateY, initial)
+    if (skipPathEnter.current) {
+      skipPathEnter.current = false
+      return
+    }
+    playHeroMotion(translateY)
     // pathDepth only — the drum picker tracks rotation; replay enter motion on drill/back.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathDepth])
@@ -106,7 +130,7 @@ export function FlavorHero({
   }, [savePulse, nameScale])
 
   const containerStyle = useAnimatedStyle(() => ({
-    opacity: opacity.get() * wheelOpacity.get() * (isDragging.get() ? 0.55 : 1),
+    opacity: wheelOpacity.get() * (isDragging.get() ? 0.55 : 1),
     transform: [{ translateY: translateY.get() }],
   }))
 
@@ -118,9 +142,48 @@ export function FlavorHero({
     transform: [{ scale: primaryScale.get() }],
   }))
 
-  if (!node || items.length === 0) return null
+  const segmentColors = useMemo(() => items.map((item) => item.color), [items])
+  const segmentIsLeaf = useMemo(() => items.map((item) => !item.children?.length), [items])
+  const primaryTextColors = useMemo(
+    () => items.map((item) => getSegmentLabelColor(item.color, true, wheelReadableText)),
+    [items],
+  )
 
-  const primaryButtonTextColor = getSegmentLabelColor(node.color, true, wheelReadableText)
+  const primaryButtonStyle = useAnimatedStyle(() => {
+    const leaf = leafAtSegmentIndex(segmentIsLeaf, activeIndex.get())
+    if (leaf) {
+      return {
+        backgroundColor: disabledButtonBg,
+        borderColor: disabledButtonBorder,
+        borderWidth: 1,
+        opacity: 0.6,
+      }
+    }
+    return {
+      backgroundColor: colorAtSegmentIndex(segmentColors, activeIndex.get()),
+      borderWidth: 0,
+      opacity: 1,
+    }
+  }, [disabledButtonBg, disabledButtonBorder, segmentColors, segmentIsLeaf])
+
+  const primaryButtonTextStyle = useAnimatedStyle(() => {
+    if (leafAtSegmentIndex(segmentIsLeaf, activeIndex.get())) {
+      return { color: disabledButtonText }
+    }
+    return { color: colorAtSegmentIndex(primaryTextColors, activeIndex.get()) }
+  }, [disabledButtonText, primaryTextColors, segmentIsLeaf])
+
+  const actionButtonProps = useAnimatedProps(() => ({
+    disabled: isInteractionBlocked(isDragging, activeIndex, settledIndex),
+  }))
+
+  const goDeeperButtonProps = useAnimatedProps(() => ({
+    disabled:
+      leafAtSegmentIndex(segmentIsLeaf, activeIndex.get()) ||
+      isInteractionBlocked(isDragging, activeIndex, settledIndex),
+  }))
+
+  if (!node || items.length === 0) return null
 
   return (
     <Animated.View style={[styles.container, containerStyle]}>
@@ -144,30 +207,31 @@ export function FlavorHero({
         ))}
       </Animated.View>
 
-      {!isLeaf && (
-        <AnimatedPressable
-          style={[styles.primaryButton, { backgroundColor: node.color }, primaryStyle]}
-          onPress={onGoDeeper}
-          onPressIn={() => springUi(primaryScale, 0.96)}
-          onPressOut={() => springUi(primaryScale, 1)}
-        >
-          <Text
-            tx="wheelScreen:goDeeper"
-            weight="semiBold"
-            size="xs"
-            style={{ color: primaryButtonTextColor }}
-          />
-        </AnimatedPressable>
-      )}
+      <AnimatedPressable
+        accessibilityState={{ disabled: isLeaf }}
+        style={[styles.primaryButton, primaryButtonStyle, primaryStyle]}
+        animatedProps={goDeeperButtonProps}
+        onPress={onGoDeeper}
+        onPressIn={() => springUi(primaryScale, 0.96)}
+        onPressOut={() => springUi(primaryScale, 1)}
+      >
+        <Animated.Text style={[styles.goDeeperLabel, primaryButtonTextStyle]}>
+          {translate("wheelScreen:goDeeper")}
+        </Animated.Text>
+      </AnimatedPressable>
 
-      <Pressable style={[styles.secondaryButton, themed($secondaryButton)]} onPress={onSave}>
+      <AnimatedPressable
+        style={[styles.secondaryButton, themed($secondaryButton)]}
+        animatedProps={actionButtonProps}
+        onPress={onSave}
+      >
         <Text
           tx="wheelScreen:saveToSession"
           weight="semiBold"
           size="xs"
           style={themed($secondaryButtonText)}
         />
-      </Pressable>
+      </AnimatedPressable>
     </Animated.View>
   )
 }
@@ -205,6 +269,11 @@ const styles = StyleSheet.create({
   flavorName: {
     textAlign: "right",
     width: "100%",
+  },
+  goDeeperLabel: {
+    fontFamily: typography.primary.semiBold,
+    fontSize: 14,
+    lineHeight: 21,
   },
   pickerWindow: {
     alignSelf: "stretch",

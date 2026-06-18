@@ -110,3 +110,21 @@ export function segmentIndexAtPoint(
 
   return Math.round(angle / segAngle) % segmentCount
 }
+
+function wrapSegmentIndex(index: number, segmentCount: number): number {
+  "worklet"
+  if (segmentCount === 0) return 0
+  return ((index % segmentCount) + segmentCount) % segmentCount
+}
+
+export function colorAtSegmentIndex(colors: string[], index: number): string {
+  "worklet"
+  if (colors.length === 0) return "#000000"
+  return colors[wrapSegmentIndex(index, colors.length)]
+}
+
+export function leafAtSegmentIndex(isLeaf: boolean[], index: number): boolean {
+  "worklet"
+  if (isLeaf.length === 0) return true
+  return isLeaf[wrapSegmentIndex(index, isLeaf.length)]
+}
