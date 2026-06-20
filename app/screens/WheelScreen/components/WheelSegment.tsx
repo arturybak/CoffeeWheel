@@ -8,7 +8,7 @@ import { wheelReadableText } from "@/theme/wheelContrast"
 
 import { getSegmentLabelColor } from "../utils/getSegmentLabelColor"
 
-const LABEL_FONT_SIZE = 14
+const LABEL_FONT_SIZE = 16
 const INACTIVE_PATH_OPACITY = 0.72
 
 interface WheelSegmentProps {

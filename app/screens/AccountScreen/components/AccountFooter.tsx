@@ -43,13 +43,13 @@ function FooterLink({ tx, onPress }: { tx: TxKeyPath; onPress: () => void }) {
 
 const $footerLine: ThemedStyle<TextStyle> = (theme) => ({
   color: theme.colors.textDim,
-  lineHeight: 18,
+  lineHeight: 20,
   textAlign: "center",
 })
 
 const $footerLink: ThemedStyle<TextStyle> = (theme) => ({
   color: theme.colors.tint,
-  lineHeight: 18,
+  lineHeight: 20,
   textAlign: "center",
   textDecorationLine: "underline",
 })

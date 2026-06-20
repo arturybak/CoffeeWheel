@@ -7,7 +7,7 @@ import { spacing } from "@/theme/spacing"
 import type { ThemedStyle } from "@/theme/types"
 
 /** Compact tab header row height — top safe area is applied by TabScreenLayout. */
-export const TAB_HEADER_HEIGHT = 36
+export const TAB_HEADER_HEIGHT = 40
 
 export function AppWordmark() {
   const { themed, theme } = useAppTheme()

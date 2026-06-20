@@ -189,8 +189,8 @@ const $baseViewStyle: ThemedStyle<ViewStyle> = ({ spacing }) => ({
 })
 
 const $baseTextStyle: ThemedStyle<TextStyle> = ({ typography }) => ({
-  fontSize: 16,
-  lineHeight: 20,
+  fontSize: 18,
+  lineHeight: 26,
   fontFamily: typography.primary.medium,
   textAlign: "center",
   flexShrink: 1,

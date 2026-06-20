@@ -58,8 +58,8 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: typography.primary.semiBold,
-    fontSize: 14,
-    lineHeight: 21,
+    fontSize: 16,
+    lineHeight: 24,
   },
   secondary: {
     borderWidth: 1,

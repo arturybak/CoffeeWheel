@@ -6,14 +6,14 @@ import { GestureDetector } from "react-native-gesture-handler"
 import { type SharedValue, useDerivedValue } from "react-native-reanimated"
 
 import type { FlavorNode } from "@/data/flavorWheel"
-import { spaceGroteskSemiBoldAsset } from "@/theme/typography"
+import { atkinsonSemiBoldAsset } from "@/theme/typography"
 
 import { WheelSegment } from "./WheelSegment"
 import type { WheelGestureReturn } from "../hooks/useWheelGesture"
 import { colorAtSegmentIndex } from "../utils/wheelSegmentMath"
 
 const GAP_DEG = 0.25
-const LABEL_FONT_SIZE = 14
+const LABEL_FONT_SIZE = 16
 const NEEDLE_GAP = 8
 const NEEDLE_WIDTH = 10
 const NEEDLE_HALF_H = 6
@@ -96,7 +96,7 @@ export function FlavorWheel({
 }: FlavorWheelProps) {
   const { rotation, activeIndex, gesture } = gestureHook
 
-  const labelFont = useFont(spaceGroteskSemiBoldAsset, LABEL_FONT_SIZE)
+  const labelFont = useFont(atkinsonSemiBoldAsset, LABEL_FONT_SIZE)
 
   const n = items.length
   const segAngle = n > 0 ? (2 * Math.PI) / n : 0

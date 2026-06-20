@@ -80,13 +80,13 @@ export const Text = forwardRef(function Text(props: TextProps, ref: ForwardedRef
 })
 
 const $sizeStyles = {
-  xxl: { fontSize: 36, lineHeight: 44 } satisfies TextStyle,
-  xl: { fontSize: 24, lineHeight: 34 } satisfies TextStyle,
-  lg: { fontSize: 20, lineHeight: 32 } satisfies TextStyle,
-  md: { fontSize: 18, lineHeight: 26 } satisfies TextStyle,
-  sm: { fontSize: 16, lineHeight: 24 } satisfies TextStyle,
-  xs: { fontSize: 14, lineHeight: 21 } satisfies TextStyle,
-  xxs: { fontSize: 12, lineHeight: 18 } satisfies TextStyle,
+  xxl: { fontSize: 40, lineHeight: 48 } satisfies TextStyle,
+  xl: { fontSize: 26, lineHeight: 36 } satisfies TextStyle,
+  lg: { fontSize: 22, lineHeight: 34 } satisfies TextStyle,
+  md: { fontSize: 20, lineHeight: 28 } satisfies TextStyle,
+  sm: { fontSize: 18, lineHeight: 26 } satisfies TextStyle,
+  xs: { fontSize: 16, lineHeight: 24 } satisfies TextStyle,
+  xxs: { fontSize: 14, lineHeight: 20 } satisfies TextStyle,
 }
 
 const $fontWeightStyles = Object.entries(typography.primary).reduce((acc, [weight, fontFamily]) => {

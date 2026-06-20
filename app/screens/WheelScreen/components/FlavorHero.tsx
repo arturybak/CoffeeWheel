@@ -25,7 +25,7 @@ import {
   segmentRowOffset,
 } from "../utils/wheelSegmentMath"
 
-const ROW_HEIGHT = 44 // heading preset line height
+const ROW_HEIGHT = 48 // heading preset line height
 const LABEL_MIN_FONT_SCALE = 0.8
 
 interface FlavorHeroProps {
@@ -183,7 +183,7 @@ export function FlavorHero({
     <Animated.View style={[styles.container, containerStyle]}>
       <Text
         tx={getDepthLabelTx(pathDepth, isLeaf)}
-        size="xxs"
+        size="xs"
         weight="medium"
         style={themed($depthLabel)}
       />

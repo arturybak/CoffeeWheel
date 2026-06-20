@@ -3,32 +3,32 @@
 
 import { Platform } from "react-native"
 import {
-  SpaceGrotesk_300Light as spaceGroteskLight,
-  SpaceGrotesk_400Regular as spaceGroteskRegular,
-  SpaceGrotesk_500Medium as spaceGroteskMedium,
-  SpaceGrotesk_600SemiBold as spaceGroteskSemiBold,
-  SpaceGrotesk_700Bold as spaceGroteskBold,
-} from "@expo-google-fonts/space-grotesk"
+  AtkinsonHyperlegibleNext_300Light as atkinsonLight,
+  AtkinsonHyperlegibleNext_400Regular as atkinsonRegular,
+  AtkinsonHyperlegibleNext_500Medium as atkinsonMedium,
+  AtkinsonHyperlegibleNext_600SemiBold as atkinsonSemiBold,
+  AtkinsonHyperlegibleNext_700Bold as atkinsonBold,
+} from "@expo-google-fonts/atkinson-hyperlegible-next"
 
 export const customFontsToLoad = {
-  spaceGroteskLight,
-  spaceGroteskRegular,
-  spaceGroteskMedium,
-  spaceGroteskSemiBold,
-  spaceGroteskBold,
+  atkinsonLight,
+  atkinsonRegular,
+  atkinsonMedium,
+  atkinsonSemiBold,
+  atkinsonBold,
 }
 
 /** TTF module shared by expo-font and Skia canvas text */
-export const spaceGroteskSemiBoldAsset = spaceGroteskSemiBold
+export const atkinsonSemiBoldAsset = atkinsonSemiBold
 
 const fonts = {
-  spaceGrotesk: {
+  atkinson: {
     // Cross-platform Google font.
-    light: "spaceGroteskLight",
-    normal: "spaceGroteskRegular",
-    medium: "spaceGroteskMedium",
-    semiBold: "spaceGroteskSemiBold",
-    bold: "spaceGroteskBold",
+    light: "atkinsonLight",
+    normal: "atkinsonRegular",
+    medium: "atkinsonMedium",
+    semiBold: "atkinsonSemiBold",
+    bold: "atkinsonBold",
   },
   helveticaNeue: {
     // iOS only font.
@@ -62,7 +62,7 @@ export const typography = {
   /**
    * The primary font. Used in most places.
    */
-  primary: fonts.spaceGrotesk,
+  primary: fonts.atkinson,
   /**
    * An alternate font used for perhaps titles and stuff.
    */
