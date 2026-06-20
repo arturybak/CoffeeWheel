@@ -7,6 +7,7 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated"
 
+import { Button } from "@/components/Button"
 import { Text } from "@/components/Text"
 import type { FlavorNode } from "@/data/flavorWheel"
 import { translate } from "@/i18n/translate"
@@ -15,7 +16,6 @@ import { spacing } from "@/theme/spacing"
 import type { ThemedStyle } from "@/theme/types"
 import { wheelReadableText } from "@/theme/wheelContrast"
 
-import { Button } from "./Button"
 import { getDepthLabelTx } from "../utils/getDepthLabel"
 import { getSegmentLabelColor } from "../utils/getSegmentLabelColor"
 import { playHeroMotion, playSavePulse } from "../utils/wheelMotion"
@@ -109,7 +109,6 @@ export function FlavorHero({
   const disabledButtonText = theme.colors.textDim
   const translateY = useSharedValue(0)
   const nameScale = useSharedValue(1)
-  const goDeeperScale = useSharedValue(1)
   const skipPathEnter = useRef(true)
 
   useEffect(() => {
@@ -202,20 +201,21 @@ export function FlavorHero({
       </Animated.View>
 
       <Button
-        variant="primary"
+        preset="primary"
         accessibilityState={{ disabled: isLeaf }}
-        style={primaryButtonStyle}
-        textStyle={primaryButtonTextStyle}
-        pressScale={goDeeperScale}
+        animatedStyle={primaryButtonStyle}
+        animatedTextStyle={primaryButtonTextStyle}
         animatedProps={goDeeperButtonProps}
         onPress={onGoDeeper}
-      >
-        {translate("wheelScreen:goDeeper")}
-      </Button>
+        text={translate("wheelScreen:goDeeper")}
+      />
 
-      <Button variant="secondary" animatedProps={actionButtonProps} onPress={onSave}>
-        {translate("wheelScreen:saveToSession")}
-      </Button>
+      <Button
+        preset="secondary"
+        animatedProps={actionButtonProps}
+        onPress={onSave}
+        text={translate("wheelScreen:saveToSession")}
+      />
     </Animated.View>
   )
 }

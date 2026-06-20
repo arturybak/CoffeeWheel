@@ -7,6 +7,13 @@ import {
   TextStyle,
   ViewStyle,
 } from "react-native"
+import Animated, {
+  type AnimatedProps,
+  type AnimatedStyle,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from "react-native-reanimated"
 
 import { useAppTheme } from "@/theme/context"
 import { $styles } from "@/theme/styles"
@@ -14,7 +21,12 @@ import type { ThemedStyle, ThemedStyleArray } from "@/theme/types"
 
 import { Text, TextProps } from "./Text"
 
-type Presets = "default" | "filled" | "reversed"
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
+
+// ponytail: matches wheel MOTION.spring; extract if reused elsewhere
+const PRESS_SPRING = { damping: 20, stiffness: 200 } as const
+
+type Presets = "default" | "filled" | "reversed" | "primary" | "secondary"
 
 export interface ButtonAccessoryProps {
   style: StyleProp<any>
@@ -83,6 +95,15 @@ export interface ButtonProps extends PressableProps {
    * An optional style override for the disabled state
    */
   disabledStyle?: StyleProp<ViewStyle>
+  /**
+   * Reanimated pressable props (e.g. worklet-driven `disabled`). Enables the animated render path.
+   */
+  animatedProps?: AnimatedProps<PressableProps>
+  /**
+   * Reanimated style overrides (only used with `animatedProps`).
+   */
+  animatedStyle?: AnimatedStyle<ViewStyle>
+  animatedTextStyle?: AnimatedStyle<TextStyle>
 }
 
 /**
@@ -114,12 +135,61 @@ export function Button(props: ButtonProps) {
     LeftAccessory,
     disabled,
     disabledStyle: $disabledViewStyleOverride,
+    animatedProps,
+    animatedStyle,
+    animatedTextStyle,
+    onPressIn,
+    onPressOut,
     ...rest
   } = props
 
   const { themed } = useAppTheme()
+  const pressScale = useSharedValue(1)
 
   const preset: Presets = props.preset ?? "default"
+  const pressScaleStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: pressScale.get() }],
+  }))
+
+  if (animatedProps) {
+    const label = text ?? (typeof children === "string" ? children : undefined)
+
+    return (
+      <AnimatedPressable
+        style={[
+          themed($viewPresets[preset]),
+          !!disabled && $disabledViewStyleOverride,
+          pressScaleStyle,
+          animatedStyle,
+          $viewStyleOverride,
+        ]}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: !!disabled }}
+        animatedProps={animatedProps}
+        onPressIn={(event) => {
+          pressScale.set(withSpring(0.98, PRESS_SPRING))
+          onPressIn?.(event)
+        }}
+        onPressOut={(event) => {
+          pressScale.set(withSpring(1, PRESS_SPRING))
+          onPressOut?.(event)
+        }}
+        {...rest}
+        disabled={disabled}
+      >
+        <Animated.Text
+          style={[
+            themed($textPresets[preset]),
+            animatedTextStyle,
+            $textStyleOverride,
+            !!disabled && $disabledTextStyleOverride,
+          ]}
+        >
+          {label}
+        </Animated.Text>
+      </AnimatedPressable>
+    )
+  }
   /**
    * @param {PressableStateCallbackType} root0 - The root object containing the pressed state.
    * @param {boolean} root0.pressed - The pressed state.
@@ -227,22 +297,65 @@ const $viewPresets: Record<Presets, ThemedStyleArray<ViewStyle>> = {
     $baseViewStyle,
     ({ colors }) => ({ backgroundColor: colors.palette.neutral800 }),
   ],
+  primary: [
+    ({ spacing }) => ({
+      alignItems: "center",
+      alignSelf: "stretch",
+      borderRadius: spacing.sm,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+      overflow: "hidden",
+    }),
+  ],
+  secondary: [
+    ({ spacing, colors }) => ({
+      alignItems: "center",
+      alignSelf: "stretch",
+      borderRadius: spacing.sm,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+      overflow: "hidden",
+      borderWidth: 1,
+      borderColor: colors.border,
+    }),
+  ],
 }
 
 const $textPresets: Record<Presets, ThemedStyleArray<TextStyle>> = {
   default: [$baseTextStyle],
   filled: [$baseTextStyle],
   reversed: [$baseTextStyle, ({ colors }) => ({ color: colors.palette.neutral100 })],
+  primary: [
+    ({ typography }) => ({
+      fontFamily: typography.primary.semiBold,
+      fontSize: 16,
+      lineHeight: 24,
+      textAlign: "center",
+    }),
+  ],
+  secondary: [
+    ({ typography, colors }) => ({
+      fontFamily: typography.primary.semiBold,
+      fontSize: 16,
+      lineHeight: 24,
+      textAlign: "center",
+      color: colors.text,
+    }),
+  ],
 }
 
 const $pressedViewPresets: Record<Presets, ThemedStyle<ViewStyle>> = {
   default: ({ colors }) => ({ backgroundColor: colors.palette.neutral200 }),
   filled: ({ colors }) => ({ backgroundColor: colors.palette.neutral400 }),
   reversed: ({ colors }) => ({ backgroundColor: colors.palette.neutral700 }),
+  primary: () => ({}),
+  secondary: () => ({}),
 }
 
 const $pressedTextPresets: Record<Presets, ThemedStyle<TextStyle>> = {
   default: () => ({ opacity: 0.9 }),
   filled: () => ({ opacity: 0.9 }),
   reversed: () => ({ opacity: 0.9 }),
+  primary: () => ({}),
+  secondary: () => ({}),
 }
