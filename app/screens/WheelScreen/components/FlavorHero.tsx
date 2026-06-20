@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react"
-import { Pressable, StyleSheet, TextStyle, ViewStyle } from "react-native"
+import { StyleSheet, TextStyle } from "react-native"
 import Animated, {
   type SharedValue,
   useAnimatedProps,
@@ -13,12 +13,12 @@ import { translate } from "@/i18n/translate"
 import { useAppTheme } from "@/theme/context"
 import { spacing } from "@/theme/spacing"
 import type { ThemedStyle } from "@/theme/types"
-import { typography } from "@/theme/typography"
 import { wheelReadableText } from "@/theme/wheelContrast"
 
+import { Button } from "./Button"
 import { getDepthLabelTx } from "../utils/getDepthLabel"
 import { getSegmentLabelColor } from "../utils/getSegmentLabelColor"
-import { playHeroMotion, playSavePulse, springUi } from "../utils/wheelMotion"
+import { playHeroMotion, playSavePulse } from "../utils/wheelMotion"
 import {
   colorAtSegmentIndex,
   leafAtSegmentIndex,
@@ -42,8 +42,6 @@ interface FlavorHeroProps {
   onGoDeeper: () => void
   onSave: () => void
 }
-
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
 function isInteractionBlocked(
   isDragging: SharedValue<boolean>,
@@ -111,7 +109,7 @@ export function FlavorHero({
   const disabledButtonText = theme.colors.textDim
   const translateY = useSharedValue(0)
   const nameScale = useSharedValue(1)
-  const primaryScale = useSharedValue(1)
+  const goDeeperScale = useSharedValue(1)
   const skipPathEnter = useRef(true)
 
   useEffect(() => {
@@ -136,10 +134,6 @@ export function FlavorHero({
 
   const nameStyle = useAnimatedStyle(() => ({
     transform: [{ scale: nameScale.get() }],
-  }))
-
-  const primaryStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: primaryScale.get() }],
   }))
 
   const segmentColors = useMemo(() => items.map((item) => item.color), [items])
@@ -207,31 +201,21 @@ export function FlavorHero({
         ))}
       </Animated.View>
 
-      <AnimatedPressable
+      <Button
+        variant="primary"
         accessibilityState={{ disabled: isLeaf }}
-        style={[styles.primaryButton, primaryButtonStyle, primaryStyle]}
+        style={primaryButtonStyle}
+        textStyle={primaryButtonTextStyle}
+        pressScale={goDeeperScale}
         animatedProps={goDeeperButtonProps}
         onPress={onGoDeeper}
-        onPressIn={() => springUi(primaryScale, 0.96)}
-        onPressOut={() => springUi(primaryScale, 1)}
       >
-        <Animated.Text style={[styles.goDeeperLabel, primaryButtonTextStyle]}>
-          {translate("wheelScreen:goDeeper")}
-        </Animated.Text>
-      </AnimatedPressable>
+        {translate("wheelScreen:goDeeper")}
+      </Button>
 
-      <AnimatedPressable
-        style={[styles.secondaryButton, themed($secondaryButton)]}
-        animatedProps={actionButtonProps}
-        onPress={onSave}
-      >
-        <Text
-          tx="wheelScreen:saveToSession"
-          weight="semiBold"
-          size="xs"
-          style={themed($secondaryButtonText)}
-        />
-      </AnimatedPressable>
+      <Button variant="secondary" animatedProps={actionButtonProps} onPress={onSave}>
+        {translate("wheelScreen:saveToSession")}
+      </Button>
     </Animated.View>
   )
 }
@@ -241,14 +225,6 @@ const $depthLabel: ThemedStyle<TextStyle> = (theme) => ({
   letterSpacing: 0.6,
   textAlign: "right",
   textTransform: "uppercase",
-})
-
-const $secondaryButton: ThemedStyle<ViewStyle> = (theme) => ({
-  borderColor: theme.colors.border,
-})
-
-const $secondaryButtonText: ThemedStyle<TextStyle> = (theme) => ({
-  color: theme.colors.text,
 })
 
 const styles = StyleSheet.create({
@@ -270,30 +246,10 @@ const styles = StyleSheet.create({
     textAlign: "right",
     width: "100%",
   },
-  goDeeperLabel: {
-    fontFamily: typography.primary.semiBold,
-    fontSize: 14,
-    lineHeight: 21,
-  },
   pickerWindow: {
     alignSelf: "stretch",
     height: ROW_HEIGHT,
     overflow: "hidden",
     position: "relative",
-  },
-  primaryButton: {
-    alignItems: "center",
-    alignSelf: "stretch",
-    borderRadius: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  secondaryButton: {
-    alignItems: "center",
-    alignSelf: "stretch",
-    borderRadius: spacing.sm,
-    borderWidth: 1,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
   },
 })
