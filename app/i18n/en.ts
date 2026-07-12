@@ -23,7 +23,7 @@ const en = {
     account: "Account",
   },
   journalScreen: {
-    placeholder: "Your tasting sessions will appear here.",
+    placeholder: "Saved tastings will show up here.",
   },
   accountScreen: {
     appearance: {
@@ -63,8 +63,8 @@ const en = {
     depthNarrowing: "Narrowing",
     depthSpecific: "Specific",
     goDeeper: "Go deeper",
-    saveToSession: "Save session",
-    lastSession: "Last session",
+    saveTasting: "Save tasting",
+    lastTasting: "Last tasting",
   },
 }
 

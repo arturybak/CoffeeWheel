@@ -5,19 +5,19 @@ import { AppWordmark, TAB_HEADER_HEIGHT } from "@/components/AppWordmark"
 import { Header } from "@/components/Header"
 import { PressableIcon } from "@/components/Icon"
 import type { FlavorNode } from "@/data/flavorWheel"
+import type { Tasting } from "@/features/tasting"
 import { translate } from "@/i18n/translate"
 import { useAppTheme } from "@/theme/context"
 import { spacing } from "@/theme/spacing"
 
 import { FlavorPathLabels } from "./FlavorPathLabels"
 import { PathGradientTrack } from "./PathGradientTrack"
-import { hasLastSession, IdleWheelHint, LastSessionInline } from "./SessionStrip"
-import type { SavedSession } from "../hooks/usePracticeSession"
+import { hasLastTasting, IdleWheelHint, LastTastingInline } from "./TastingStrip"
 
 interface WheelTopChromeProps {
   path: FlavorNode[]
   chromeOpacity: SharedValue<number>
-  lastSession: SavedSession | null
+  lastTasting: Tasting | null
   onPopPathLevel: () => void
   onNavigateTo: (index: number) => void
 }
@@ -27,7 +27,7 @@ const BACK_ICON_SIZE = 20
 export function WheelTopChrome({
   path,
   chromeOpacity,
-  lastSession,
+  lastTasting,
   onPopPathLevel,
   onNavigateTo,
 }: WheelTopChromeProps) {
@@ -45,8 +45,8 @@ export function WheelTopChrome({
           LeftActionComponent={<AppWordmark />}
           RightActionComponent={
             <View style={styles.rightSlot}>
-              {hasLastSession(lastSession) ? (
-                <LastSessionInline session={lastSession} />
+              {hasLastTasting(lastTasting) ? (
+                <LastTastingInline tasting={lastTasting} />
               ) : (
                 <IdleWheelHint />
               )}

@@ -1,3 +1,5 @@
+import { describe, expect, it } from "@jest/globals"
+
 import type { FlavorNode } from "@/data/flavorWheel"
 
 import { buildTastingPath } from "./buildTastingPath"

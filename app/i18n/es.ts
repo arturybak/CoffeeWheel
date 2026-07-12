@@ -2,22 +2,22 @@ import { Translations } from "./en"
 
 const es: Translations = {
   common: {
-    ok: "OK",
+    ok: "¡Vale!",
     cancel: "Cancelar",
-    back: "Volver",
+    back: "Atrás",
   },
   errorScreen: {
-    title: "¡Algo salió mal!",
+    title: "¡Ha habido un error!",
     friendlySubtitle:
-      "Esta es la pantalla que verán tus usuarios en producción cuando haya un error. Vas a querer personalizar este mensaje (que está ubicado en `app/i18n/es.ts`) y probablemente también su diseño (`app/screens/ErrorScreen`). Si quieres eliminarlo completamente, revisa `app/app.tsx` y el componente <ErrorBoundary>.",
-    reset: "REINICIA LA APP",
+      "Esta es la pantalla que verán tus usuarios en el entorno de producción cuando se produzca un error. Te interesará personalizar este mensaje (que se encuentra en `app/i18n/en.ts`) y, probablemente, también el diseño (`app/screens/ErrorScreen`). Si quieres eliminarlo por completo, busca el componente <ErrorBoundary> en `app/app.tsx`.",
+    reset: "REINICIAR LA APLICACIÓN",
   },
   emptyStateComponent: {
     generic: {
-      heading: "Muy vacío... muy triste",
+      heading: "Qué vacío... qué triste",
       content:
-        "No se han encontrado datos por el momento. Intenta darle clic en el botón para refrescar o recargar la app.",
-      button: "Intentemos de nuevo",
+        "Aún no se han encontrado datos. Intenta hacer clic en el botón para actualizar o recargar la aplicación.",
+      button: "Intentémoslo de nuevo",
     },
   },
   tabs: {
@@ -26,14 +26,14 @@ const es: Translations = {
     account: "Cuenta",
   },
   journalScreen: {
-    placeholder: "Tus sesiones de cata aparecerán aquí.",
+    placeholder: "Las catas guardadas aparecerán aquí.",
   },
   accountScreen: {
     appearance: {
-      title: "Apariencia",
+      title: "Aspecto",
       theme: "Tema",
       system: "Sistema",
-      light: "Claro",
+      light: "Luz",
       dark: "Oscuro",
     },
     contact: {
@@ -41,33 +41,34 @@ const es: Translations = {
       feedback: "Enviar comentarios",
     },
     pro: {
-      title: "Pro",
-      label: "Coffee Wheel Pro",
+      title: "A favor",
       comingSoon: "Próximamente",
+      label: "Coffee Wheel Pro",
     },
     legal: {
-      title: "Legal",
-      flavorWheel: "Coffee Taster's Flavor Wheel",
+      title: "Aviso legal",
+      flavorWheel: "Rueda de sabores del catador de café",
       ccLicense: "Licencia CC BY-NC-ND 4.0",
       privacy: "Política de privacidad",
       licenses: "Licencias de código abierto",
       comingSoon: "Próximamente",
     },
     footer: {
+      attribution: "La rueda de sabores para catadores de café de la SCA y la WCR (©2016–2020).",
+      license:
+        "Bajo licencia Creative Commons Reconocimiento-No comercial-Sin obras derivadas 4.0.",
       version: "Coffee Wheel v{{version}}",
-      attribution: "The Coffee Taster's Flavor Wheel de SCA y WCR (©2016–2020).",
-      license: "Licenciado bajo Creative Commons Attribution-NonCommercial-NoDerivatives 4.0.",
     },
   },
   wheelScreen: {
     title: "Rueda del café",
-    subtitle: "Gira para descubrir las notas de sabor",
+    subtitle: "Gira la rueda para descubrir las notas de sabor",
     depthBroad: "Amplio",
     depthNarrowing: "Restricción",
     depthSpecific: "Específico",
-    goDeeper: "Profundiza",
-    saveToSession: "Guardar sesión",
-    lastSession: "Última sesión",
+    goDeeper: "Profundiza más",
+    saveTasting: "Guardar cata",
+    lastTasting: "Última cata",
   },
 }
 

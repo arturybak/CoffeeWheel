@@ -7,56 +7,58 @@ const fr: Translations = {
     back: "Retour",
   },
   errorScreen: {
-    title: "Quelque chose s'est mal passé !",
+    title: "Une erreur s'est produite !",
     friendlySubtitle:
-      "C'est l'écran que vos utilisateurs verront en production lorsqu'une erreur sera lancée. Vous voudrez personnaliser ce message (situé dans `app/i18n/fr.ts`) et probablement aussi la mise en page (`app/screens/ErrorScreen`). Si vous voulez le supprimer complètement, vérifiez `app/app.tsx` pour le composant <ErrorBoundary>.",
+      "Voici l'écran que vos utilisateurs verront en production lorsqu'une erreur se produira. Vous souhaiterez sans doute personnaliser ce message (situé dans `app/i18n/en.ts`) ainsi que la mise en page (`app/screens/ErrorScreen`). Si vous souhaitez supprimer complètement cet écran, recherchez le composant <ErrorBoundary> dans `app/app.tsx`.",
     reset: "RÉINITIALISER L'APPLICATION",
   },
   emptyStateComponent: {
     generic: {
-      heading: "Si vide... si triste",
+      heading: "Tellement vide… tellement triste",
       content:
-        "Aucune donnée trouvée pour le moment. Essayez de cliquer sur le bouton pour rafraîchir ou recharger l'application.",
-      button: "Essayons à nouveau",
+        "Aucune donnée n'a encore été trouvée. Essayez de cliquer sur le bouton pour actualiser ou recharger l'application.",
+      button: "On recommence ?",
     },
   },
   tabs: {
     wheel: "Roue",
-    journal: "Journal",
     account: "Compte",
+    journal: "Journal",
   },
   journalScreen: {
-    placeholder: "Vos sessions de dégustation apparaîtront ici.",
+    placeholder: "Les dégustations enregistrées s'afficheront ici.",
   },
   accountScreen: {
     appearance: {
-      title: "Apparence",
+      title: "Aspect",
       theme: "Thème",
       system: "Système",
-      light: "Clair",
+      light: "Lumière",
       dark: "Sombre",
     },
     contact: {
+      feedback: "Envoyer vos commentaires",
       title: "Contact",
-      feedback: "Envoyer un retour",
     },
     pro: {
+      comingSoon: "À venir",
       title: "Pro",
       label: "Coffee Wheel Pro",
-      comingSoon: "Bientôt disponible",
     },
     legal: {
       title: "Mentions légales",
-      flavorWheel: "Coffee Taster's Flavor Wheel",
+      flavorWheel: "La roue des arômes du dégustateur de café",
       ccLicense: "Licence CC BY-NC-ND 4.0",
       privacy: "Politique de confidentialité",
       licenses: "Licences open source",
-      comingSoon: "Bientôt disponible",
+      comingSoon: "À venir",
     },
     footer: {
+      attribution:
+        "La roue des arômes du dégustateur de café, élaborée par la SCA et la WCR (©2016–2020).",
+      license:
+        "Sous licence Creative Commons Attribution - Pas d'utilisation commerciale - Pas de modification 4.0.",
       version: "Coffee Wheel v{{version}}",
-      attribution: "The Coffee Taster's Flavor Wheel par la SCA et WCR (©2016–2020).",
-      license: "Sous licence Creative Commons Attribution-NonCommercial-NoDerivatives 4.0.",
     },
   },
   wheelScreen: {
@@ -65,9 +67,9 @@ const fr: Translations = {
     depthBroad: "Large",
     depthNarrowing: "Restriction",
     depthSpecific: "Spécifique",
-    goDeeper: "Approfondir",
-    saveToSession: "Enregistrer la session",
-    lastSession: "Dernière session",
+    goDeeper: "Approfondir le sujet",
+    saveTasting: "Enregistrer la dégustation",
+    lastTasting: "Dernière dégustation",
   },
 }
 

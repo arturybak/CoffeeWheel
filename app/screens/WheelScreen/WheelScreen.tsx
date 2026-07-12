@@ -2,20 +2,19 @@ import { useCallback, useMemo, useState } from "react"
 import { LayoutChangeEvent, StyleSheet, useWindowDimensions, View } from "react-native"
 
 import { TabScreenLayout } from "@/components/TabScreenLayout"
+import { useTasting } from "@/features/tasting"
 import { haptic } from "@/utils/haptics"
 
 import { FlavorHero } from "./components/FlavorHero"
 import { FlavorWheel } from "./components/FlavorWheel"
-import { SessionLastHint } from "./components/SessionLastHint"
-import { hasLastSession } from "./components/SessionStrip"
+import { TastingLastHint } from "./components/TastingLastHint"
+import { hasLastTasting } from "./components/TastingStrip"
 import { WheelTopChrome } from "./components/WheelTopChrome"
 import { computeWheelLayout, estimateStageHeight } from "./constants/layout"
-import { usePracticeSession } from "./hooks/usePracticeSession"
 import { useSettledSegmentIndex } from "./hooks/useSettledSegmentIndex"
 import { useWheelGesture } from "./hooks/useWheelGesture"
 import { useWheelState } from "./hooks/useWheelState"
 import { useWheelTransitions } from "./hooks/useWheelTransitions"
-import { buildTastingPath } from "./utils/buildTastingPath"
 import { snapWheelToOrigin } from "./utils/wheelMotion"
 
 export function WheelScreen() {
@@ -24,7 +23,7 @@ export function WheelScreen() {
 
   const { activePath, currentItems, drillIn, navigateBack, popPathLevel, resetToRoot, isLeaf } =
     useWheelState()
-  const { saveSession, savePulse, latestSession } = usePracticeSession()
+  const { saveFromWheel, savePulse, latestTasting } = useTasting()
 
   const wheelLayout = useMemo(
     () => computeWheelLayout(screenWidth, stageHeight || estimateStageHeight(screenHeight)),
@@ -69,21 +68,22 @@ export function WheelScreen() {
   }, [currentItems, settledIndex, isLeaf, requestDrillIn])
 
   const handleSave = useCallback(() => {
-    const node = currentItems[settledIndex.get()]
+    const selectionIndex = settledIndex.get()
+    const node = currentItems[selectionIndex]
     if (!node) return
-    const path = buildTastingPath(activePath, node)
-    saveSession(path)
+
+    const postSave = saveFromWheel(activePath, node, selectionIndex)
     haptic.save()
 
-    if (activePath.length > 0) {
+    if (postSave === "resetToRoot") {
       requestResetToRoot({ haptic: false })
-    } else if (settledIndex.get() !== 0) {
+    } else if (postSave === "snapToOrigin") {
       snapWheelToOrigin(rotation, settledIndex)
     }
-  }, [activePath, currentItems, requestResetToRoot, rotation, saveSession, settledIndex])
+  }, [activePath, currentItems, requestResetToRoot, rotation, saveFromWheel, settledIndex])
 
   const isIdle = activePath.length === 0
-  const showSessionHint = isIdle && hasLastSession(latestSession)
+  const showTastingHint = isIdle && hasLastTasting(latestTasting)
 
   return (
     <TabScreenLayout
@@ -91,7 +91,7 @@ export function WheelScreen() {
         <WheelTopChrome
           path={activePath}
           chromeOpacity={chromeOpacity}
-          lastSession={latestSession}
+          lastTasting={latestTasting}
           onPopPathLevel={requestPopPathLevel}
           onNavigateTo={requestNavigateBack}
         />
@@ -122,7 +122,7 @@ export function WheelScreen() {
           />
         </View>
 
-        {showSessionHint ? <SessionLastHint /> : null}
+        {showTastingHint ? <TastingLastHint /> : null}
 
         <View
           style={[

@@ -231,7 +231,7 @@ export function FlavorHero({
         preset="secondary"
         animatedProps={actionButtonProps}
         onPress={onSave}
-        text={translate("wheelScreen:saveToSession")}
+        text={translate("wheelScreen:saveTasting")}
       />
     </Animated.View>
   )
