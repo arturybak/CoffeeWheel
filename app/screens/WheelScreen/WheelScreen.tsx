@@ -6,6 +6,8 @@ import { haptic } from "@/utils/haptics"
 
 import { FlavorHero } from "./components/FlavorHero"
 import { FlavorWheel } from "./components/FlavorWheel"
+import { SessionLastHint } from "./components/SessionLastHint"
+import { hasLastSession } from "./components/SessionStrip"
 import { WheelTopChrome } from "./components/WheelTopChrome"
 import { computeWheelLayout, estimateStageHeight } from "./constants/layout"
 import { usePracticeSession } from "./hooks/usePracticeSession"
@@ -80,6 +82,9 @@ export function WheelScreen() {
     }
   }, [activePath, currentItems, requestResetToRoot, rotation, saveSession, settledIndex])
 
+  const isIdle = activePath.length === 0
+  const showSessionHint = isIdle && hasLastSession(latestSession)
+
   return (
     <TabScreenLayout
       topChrome={
@@ -116,6 +121,8 @@ export function WheelScreen() {
             gestureHook={gestureHook}
           />
         </View>
+
+        {showSessionHint ? <SessionLastHint /> : null}
 
         <View
           style={[

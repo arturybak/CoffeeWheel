@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react"
-import { StyleSheet, TextStyle } from "react-native"
+import { Image, StyleSheet, TextStyle } from "react-native"
 import Animated, {
   type SharedValue,
   useAnimatedProps,
@@ -8,6 +8,7 @@ import Animated, {
 } from "react-native-reanimated"
 
 import { Button } from "@/components/Button"
+import { iconRegistry } from "@/components/Icon"
 import { Text } from "@/components/Text"
 import type { FlavorNode } from "@/data/flavorWheel"
 import { translate } from "@/i18n/translate"
@@ -27,6 +28,9 @@ import {
 
 const ROW_HEIGHT = 48 // heading preset line height
 const LABEL_MIN_FONT_SCALE = 0.8
+const GO_DEEPER_ICON_SIZE = 20
+
+const AnimatedImage = Animated.createAnimatedComponent(Image)
 
 interface FlavorHeroProps {
   items: FlavorNode[]
@@ -166,6 +170,13 @@ export function FlavorHero({
     return { color: colorAtSegmentIndex(primaryTextColors, activeIndex.get()) }
   }, [disabledButtonText, primaryTextColors, segmentIsLeaf])
 
+  const primaryButtonIconStyle = useAnimatedStyle(() => {
+    if (leafAtSegmentIndex(segmentIsLeaf, activeIndex.get())) {
+      return { tintColor: disabledButtonText }
+    }
+    return { tintColor: colorAtSegmentIndex(primaryTextColors, activeIndex.get()) }
+  }, [disabledButtonText, primaryTextColors, segmentIsLeaf])
+
   const actionButtonProps = useAnimatedProps(() => ({
     disabled: isInteractionBlocked(isDragging, activeIndex, settledIndex),
   }))
@@ -208,6 +219,12 @@ export function FlavorHero({
         animatedProps={goDeeperButtonProps}
         onPress={onGoDeeper}
         text={translate("wheelScreen:goDeeper")}
+        RightAccessory={(props) => (
+          <AnimatedImage
+            source={iconRegistry.caretRight}
+            style={[props.style, styles.goDeeperIcon, primaryButtonIconStyle]}
+          />
+        )}
       />
 
       <Button
@@ -245,6 +262,11 @@ const styles = StyleSheet.create({
   flavorName: {
     textAlign: "right",
     width: "100%",
+  },
+  goDeeperIcon: {
+    height: GO_DEEPER_ICON_SIZE,
+    resizeMode: "contain",
+    width: GO_DEEPER_ICON_SIZE,
   },
   pickerWindow: {
     alignSelf: "stretch",

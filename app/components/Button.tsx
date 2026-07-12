@@ -153,11 +153,14 @@ export function Button(props: ButtonProps) {
 
   if (animatedProps) {
     const label = text ?? (typeof children === "string" ? children : undefined)
+    const hasAccessories = !!LeftAccessory || !!RightAccessory
 
     return (
       <AnimatedPressable
         style={[
           themed($viewPresets[preset]),
+          hasAccessories && $styles.row,
+          hasAccessories && $accessoryRow,
           !!disabled && $disabledViewStyleOverride,
           pressScaleStyle,
           animatedStyle,
@@ -177,6 +180,14 @@ export function Button(props: ButtonProps) {
         {...rest}
         disabled={disabled}
       >
+        {!!LeftAccessory && (
+          <LeftAccessory
+            style={themed($leftAccessoryStyle)}
+            pressableState={{ pressed: false }}
+            disabled={disabled}
+          />
+        )}
+
         <Animated.Text
           style={[
             themed($textPresets[preset]),
@@ -187,6 +198,14 @@ export function Button(props: ButtonProps) {
         >
           {label}
         </Animated.Text>
+
+        {!!RightAccessory && (
+          <RightAccessory
+            style={themed($rightAccessoryStyle)}
+            pressableState={{ pressed: false }}
+            disabled={disabled}
+          />
+        )}
       </AnimatedPressable>
     )
   }
@@ -276,6 +295,10 @@ const $leftAccessoryStyle: ThemedStyle<ViewStyle> = ({ spacing }) => ({
   marginEnd: spacing.xs,
   zIndex: 1,
 })
+
+const $accessoryRow: ViewStyle = {
+  justifyContent: "center",
+}
 
 const $viewPresets: Record<Presets, ThemedStyleArray<ViewStyle>> = {
   default: [
