@@ -11,11 +11,9 @@ import { TastingLastHint } from "./components/TastingLastHint"
 import { hasLastTasting } from "./components/TastingStrip"
 import { WheelTopChrome } from "./components/WheelTopChrome"
 import { computeWheelLayout, estimateStageHeight } from "./constants/layout"
-import { useSettledSegmentIndex } from "./hooks/useSettledSegmentIndex"
-import { useWheelGesture } from "./hooks/useWheelGesture"
+import { useWheelSelection } from "./hooks/useWheelSelection"
 import { useWheelState } from "./hooks/useWheelState"
 import { useWheelTransitions } from "./hooks/useWheelTransitions"
-import { snapWheelToOrigin } from "./utils/wheelMotion"
 
 export function WheelScreen() {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions()
@@ -30,11 +28,18 @@ export function WheelScreen() {
     [screenWidth, screenHeight, stageHeight],
   )
 
-  const gestureHook = useWheelGesture(currentItems.length, wheelLayout)
-  const { rotation, isDragging, activeIndex, settledIndex } = gestureHook
+  const selection = useWheelSelection(currentItems.length, wheelLayout)
+  const {
+    rotation,
+    liveIndex,
+    committedIndex,
+    committedSegmentIndex,
+    blocked,
+    resetSelection,
+    snapToOrigin,
+  } = selection
 
-  const settledSegmentIndex = useSettledSegmentIndex(settledIndex)
-  const heroNode = currentItems[settledSegmentIndex] ?? null
+  const heroNode = currentItems[committedSegmentIndex] ?? null
 
   const transitions = useWheelTransitions({
     drillIn,
@@ -42,8 +47,7 @@ export function WheelScreen() {
     popPathLevel,
     resetToRoot,
     pathDepth: activePath.length,
-    rotation,
-    settledIndex,
+    resetSelection,
   })
 
   const {
@@ -62,13 +66,13 @@ export function WheelScreen() {
   }, [])
 
   const handleGoDeeper = useCallback(() => {
-    const node = currentItems[settledIndex.get()]
+    const node = currentItems[committedIndex.get()]
     if (!node || isLeaf(node)) return
     requestDrillIn(node)
-  }, [currentItems, settledIndex, isLeaf, requestDrillIn])
+  }, [committedIndex, currentItems, isLeaf, requestDrillIn])
 
   const handleSave = useCallback(() => {
-    const selectionIndex = settledIndex.get()
+    const selectionIndex = committedIndex.get()
     const node = currentItems[selectionIndex]
     if (!node) return
 
@@ -78,9 +82,9 @@ export function WheelScreen() {
     if (postSave === "resetToRoot") {
       requestResetToRoot({ haptic: false })
     } else if (postSave === "snapToOrigin") {
-      snapWheelToOrigin(rotation, settledIndex)
+      snapToOrigin()
     }
-  }, [activePath, currentItems, requestResetToRoot, rotation, saveFromWheel, settledIndex])
+  }, [activePath, committedIndex, currentItems, requestResetToRoot, saveFromWheel, snapToOrigin])
 
   const isIdle = activePath.length === 0
   const showTastingHint = isIdle && hasLastTasting(latestTasting)
@@ -118,7 +122,7 @@ export function WheelScreen() {
             canvasWidth={wheelLayout.wheelCanvasWidth}
             wheelOpacity={wheelOpacity}
             wheelScale={wheelScale}
-            gestureHook={gestureHook}
+            selection={selection}
           />
         </View>
 
@@ -142,9 +146,8 @@ export function WheelScreen() {
             node={heroNode}
             pathDepth={activePath.length}
             isLeaf={heroNode != null && isLeaf(heroNode)}
-            isDragging={isDragging}
-            activeIndex={activeIndex}
-            settledIndex={settledIndex}
+            liveIndex={liveIndex}
+            blocked={blocked}
             savePulse={savePulse}
             onGoDeeper={handleGoDeeper}
             onSave={handleSave}

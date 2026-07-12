@@ -15,7 +15,7 @@ interface WheelSegmentProps {
   item: FlavorNode
   segmentPath: SkPath
   segmentIndex: number
-  activeIndex: SharedValue<number>
+  liveIndex: SharedValue<number>
   midAngle: number
   cx: number
   cy: number
@@ -27,7 +27,7 @@ export const WheelSegment = memo(function WheelSegment({
   item,
   segmentPath,
   segmentIndex,
-  activeIndex,
+  liveIndex,
   midAngle,
   cx,
   cy,
@@ -60,11 +60,11 @@ export const WheelSegment = memo(function WheelSegment({
   )
 
   const pathOpacity = useDerivedValue(() =>
-    activeIndex.get() === segmentIndex ? 1 : INACTIVE_PATH_OPACITY,
+    liveIndex.get() === segmentIndex ? 1 : INACTIVE_PATH_OPACITY,
   )
 
   const labelColor = useDerivedValue(() =>
-    activeIndex.get() === segmentIndex ? activeLabelColor : inactiveLabelColor,
+    liveIndex.get() === segmentIndex ? activeLabelColor : inactiveLabelColor,
   )
 
   return (

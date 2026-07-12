@@ -13,8 +13,7 @@ interface UseWheelTransitionsParams {
   popPathLevel: () => void
   resetToRoot: () => void
   pathDepth: number
-  rotation: SharedValue<number>
-  settledIndex: SharedValue<number>
+  resetSelection: () => void
 }
 
 export interface WheelTransitions {
@@ -33,8 +32,7 @@ export function useWheelTransitions({
   popPathLevel,
   resetToRoot,
   pathDepth,
-  rotation,
-  settledIndex,
+  resetSelection,
 }: UseWheelTransitionsParams): WheelTransitions {
   const wheelOpacity = useSharedValue(1)
   const wheelScale = useSharedValue(1)
@@ -51,8 +49,7 @@ export function useWheelTransitions({
       else chromeOpacity.set(1)
       runWheelExit(wheelOpacity, wheelScale, scales.exit, () => {
         onMidpoint()
-        rotation.set(0)
-        settledIndex.set(0)
+        resetSelection()
         hapticFn?.()
         requestAnimationFrame(() => {
           runWheelEnter(wheelOpacity, wheelScale, scales.enter)
@@ -60,7 +57,7 @@ export function useWheelTransitions({
         })
       })
     },
-    [chromeOpacity, wheelOpacity, wheelScale, rotation, settledIndex],
+    [chromeOpacity, resetSelection, wheelOpacity, wheelScale],
   )
 
   const requestDrillIn = useCallback(

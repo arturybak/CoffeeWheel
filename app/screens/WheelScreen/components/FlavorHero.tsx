@@ -39,21 +39,11 @@ interface FlavorHeroProps {
   node: FlavorNode | null
   pathDepth: number
   isLeaf: boolean
-  isDragging: SharedValue<boolean>
-  activeIndex: SharedValue<number>
-  settledIndex: SharedValue<number>
+  liveIndex: SharedValue<number>
+  blocked: SharedValue<boolean>
   savePulse: number
   onGoDeeper: () => void
   onSave: () => void
-}
-
-function isInteractionBlocked(
-  isDragging: SharedValue<boolean>,
-  activeIndex: SharedValue<number>,
-  settledIndex: SharedValue<number>,
-) {
-  "worklet"
-  return isDragging.get() || activeIndex.get() !== settledIndex.get()
 }
 
 function DrumRow({
@@ -61,20 +51,20 @@ function DrumRow({
   index,
   itemCount,
   rotation,
-  isDragging,
+  blocked,
 }: {
   item: FlavorNode
   index: number
   itemCount: number
   rotation: SharedValue<number>
-  isDragging: SharedValue<boolean>
+  blocked: SharedValue<boolean>
 }) {
   const style = useAnimatedStyle(() => {
     const dist = segmentRowOffset(index, rotation.get(), itemCount)
     const ad = Math.abs(dist)
 
     return {
-      opacity: ad < 0.5 ? 1 : isDragging.get() && ad <= 1 ? 0.42 : 0,
+      opacity: ad < 0.5 ? 1 : blocked.get() && ad <= 1 ? 0.42 : 0,
       transform: [{ translateY: dist * ROW_HEIGHT }],
     }
   })
@@ -100,9 +90,8 @@ export function FlavorHero({
   node,
   pathDepth,
   isLeaf,
-  isDragging,
-  activeIndex,
-  settledIndex,
+  liveIndex,
+  blocked,
   savePulse,
   onGoDeeper,
   onSave,
@@ -131,7 +120,7 @@ export function FlavorHero({
   }, [savePulse, nameScale])
 
   const containerStyle = useAnimatedStyle(() => ({
-    opacity: wheelOpacity.get() * (isDragging.get() ? 0.55 : 1),
+    opacity: wheelOpacity.get() * (blocked.get() ? 0.55 : 1),
     transform: [{ translateY: translateY.get() }],
   }))
 
@@ -147,7 +136,7 @@ export function FlavorHero({
   )
 
   const primaryButtonStyle = useAnimatedStyle(() => {
-    const leaf = leafAtSegmentIndex(segmentIsLeaf, activeIndex.get())
+    const leaf = leafAtSegmentIndex(segmentIsLeaf, liveIndex.get())
     if (leaf) {
       return {
         backgroundColor: disabledButtonBg,
@@ -157,34 +146,32 @@ export function FlavorHero({
       }
     }
     return {
-      backgroundColor: colorAtSegmentIndex(segmentColors, activeIndex.get()),
+      backgroundColor: colorAtSegmentIndex(segmentColors, liveIndex.get()),
       borderWidth: 0,
       opacity: 1,
     }
   }, [disabledButtonBg, disabledButtonBorder, segmentColors, segmentIsLeaf])
 
   const primaryButtonTextStyle = useAnimatedStyle(() => {
-    if (leafAtSegmentIndex(segmentIsLeaf, activeIndex.get())) {
+    if (leafAtSegmentIndex(segmentIsLeaf, liveIndex.get())) {
       return { color: disabledButtonText }
     }
-    return { color: colorAtSegmentIndex(primaryTextColors, activeIndex.get()) }
+    return { color: colorAtSegmentIndex(primaryTextColors, liveIndex.get()) }
   }, [disabledButtonText, primaryTextColors, segmentIsLeaf])
 
   const primaryButtonIconStyle = useAnimatedStyle(() => {
-    if (leafAtSegmentIndex(segmentIsLeaf, activeIndex.get())) {
+    if (leafAtSegmentIndex(segmentIsLeaf, liveIndex.get())) {
       return { tintColor: disabledButtonText }
     }
-    return { tintColor: colorAtSegmentIndex(primaryTextColors, activeIndex.get()) }
+    return { tintColor: colorAtSegmentIndex(primaryTextColors, liveIndex.get()) }
   }, [disabledButtonText, primaryTextColors, segmentIsLeaf])
 
   const actionButtonProps = useAnimatedProps(() => ({
-    disabled: isInteractionBlocked(isDragging, activeIndex, settledIndex),
+    disabled: blocked.get(),
   }))
 
   const goDeeperButtonProps = useAnimatedProps(() => ({
-    disabled:
-      leafAtSegmentIndex(segmentIsLeaf, activeIndex.get()) ||
-      isInteractionBlocked(isDragging, activeIndex, settledIndex),
+    disabled: leafAtSegmentIndex(segmentIsLeaf, liveIndex.get()) || blocked.get(),
   }))
 
   if (!node || items.length === 0) return null
@@ -206,7 +193,7 @@ export function FlavorHero({
             index={index}
             itemCount={items.length}
             rotation={rotation}
-            isDragging={isDragging}
+            blocked={blocked}
           />
         ))}
       </Animated.View>

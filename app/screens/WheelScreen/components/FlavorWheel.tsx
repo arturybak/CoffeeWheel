@@ -9,7 +9,7 @@ import type { FlavorNode } from "@/data/flavorWheel"
 import { atkinsonSemiBoldAsset } from "@/theme/typography"
 
 import { WheelSegment } from "./WheelSegment"
-import type { WheelGestureReturn } from "../hooks/useWheelGesture"
+import type { WheelSelectionReturn } from "../hooks/useWheelSelection"
 import { colorAtSegmentIndex } from "../utils/wheelSegmentMath"
 
 const GAP_DEG = 0.25
@@ -39,7 +39,7 @@ interface FlavorWheelProps {
   canvasWidth: number
   wheelOpacity: SharedValue<number>
   wheelScale: SharedValue<number>
-  gestureHook: WheelGestureReturn
+  selection: WheelSelectionReturn
 }
 
 function buildSegmentPath(
@@ -72,12 +72,12 @@ function buildSegmentPath(
 
 interface WheelNeedleProps {
   needlePath: SkPath
-  activeIndex: SharedValue<number>
+  liveIndex: SharedValue<number>
   segmentColors: string[]
 }
 
-function WheelNeedle({ needlePath, activeIndex, segmentColors }: WheelNeedleProps) {
-  const needleColor = useDerivedValue(() => colorAtSegmentIndex(segmentColors, activeIndex.get()))
+function WheelNeedle({ needlePath, liveIndex, segmentColors }: WheelNeedleProps) {
+  const needleColor = useDerivedValue(() => colorAtSegmentIndex(segmentColors, liveIndex.get()))
 
   return <Path path={needlePath} color={needleColor} />
 }
@@ -92,9 +92,9 @@ export function FlavorWheel({
   canvasWidth,
   wheelOpacity,
   wheelScale,
-  gestureHook,
+  selection,
 }: FlavorWheelProps) {
-  const { rotation, activeIndex, gesture } = gestureHook
+  const { rotation, liveIndex, gesture } = selection
 
   const labelFont = useFont(atkinsonSemiBoldAsset, LABEL_FONT_SIZE)
 
@@ -125,7 +125,7 @@ export function FlavorWheel({
                   item={item}
                   segmentPath={segmentPaths[i]}
                   segmentIndex={i}
-                  activeIndex={activeIndex}
+                  liveIndex={liveIndex}
                   midAngle={i * segAngle}
                   cx={cx}
                   cy={cy}
@@ -139,7 +139,7 @@ export function FlavorWheel({
           {n > 0 && (
             <WheelNeedle
               needlePath={needlePath}
-              activeIndex={activeIndex}
+              liveIndex={liveIndex}
               segmentColors={segmentColors}
             />
           )}
