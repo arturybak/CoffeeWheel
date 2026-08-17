@@ -42,8 +42,9 @@ interface FlavorHeroProps {
   liveIndex: SharedValue<number>
   blocked: SharedValue<boolean>
   savePulse: number
+  addDisabled?: boolean
   onGoDeeper: () => void
-  onSave: () => void
+  onAddToCup: () => void
 }
 
 function DrumRow({
@@ -93,8 +94,9 @@ export function FlavorHero({
   liveIndex,
   blocked,
   savePulse,
+  addDisabled = false,
   onGoDeeper,
-  onSave,
+  onAddToCup,
 }: FlavorHeroProps) {
   const { themed, theme } = useAppTheme()
   const disabledButtonBg = theme.colors.palette.neutral200
@@ -102,7 +104,12 @@ export function FlavorHero({
   const disabledButtonText = theme.colors.textDim
   const translateY = useSharedValue(0)
   const nameScale = useSharedValue(1)
+  const addDisabledSV = useSharedValue(addDisabled)
   const skipPathEnter = useRef(true)
+
+  useEffect(() => {
+    addDisabledSV.set(addDisabled)
+  }, [addDisabled, addDisabledSV])
 
   useEffect(() => {
     if (!node) return
@@ -167,7 +174,7 @@ export function FlavorHero({
   }, [disabledButtonText, primaryTextColors, segmentIsLeaf])
 
   const actionButtonProps = useAnimatedProps(() => ({
-    disabled: blocked.get(),
+    disabled: blocked.get() || addDisabledSV.get(),
   }))
 
   const goDeeperButtonProps = useAnimatedProps(() => ({
@@ -216,9 +223,11 @@ export function FlavorHero({
 
       <Button
         preset="secondary"
+        accessibilityState={{ disabled: addDisabled }}
+        disabled={addDisabled}
         animatedProps={actionButtonProps}
-        onPress={onSave}
-        text={translate("wheelScreen:saveTasting")}
+        onPress={onAddToCup}
+        text={translate("wheelScreen:addNote")}
       />
     </Animated.View>
   )

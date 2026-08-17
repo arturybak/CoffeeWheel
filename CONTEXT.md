@@ -8,9 +8,9 @@ A tasting practice app for home baristas: navigate the SCAA flavor wheel and sav
 One saved cup record: one or more flavor notes (each a TastingPath) captured at a moment in time. Once saved it is fixed; it may be removed from the Journal but not edited in place.
 _Avoid_: SavedSession, practice session, session, entry
 
-**Draft**:
-The unsaved cup in progress — a working set of TastingPaths the barista is collecting before committing as a Tasting. At most one Draft exists; it persists on device until committed or explicitly discarded.
-_Avoid_: open tasting, in-progress tasting, session, cart
+**Cup**:
+The unsaved cup in progress — a working set of TastingPaths the barista is collecting before committing as a Tasting. At most one Cup exists; it persists on device until committed or explicitly discarded. UI copy: “This cup.”
+_Avoid_: Draft, open tasting, in-progress tasting, session, cart
 
 **Coffee**:
 A named bag or lot the barista associates with tastings — enough identity to group cups over time, not an inventory or stash tracker. Identity stays the same when brew method changes.

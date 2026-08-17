@@ -1,29 +1,45 @@
 import { load, save } from "@/utils/storage"
 
-import type { Tasting } from "./types"
+import type { Cup, Tasting } from "./types"
 
-const DEFAULT_KEY = "tastings"
+const DEFAULT_KEY = "tastingState"
 
-export interface TastingStorage {
-  load(): Tasting[]
-  save(tastings: Tasting[]): void
+export interface TastingPersistedState {
+  tastings: Tasting[]
+  cup: Cup | null
 }
 
-export function createMemoryStorage(initial: Tasting[] = []): TastingStorage {
-  let data = [...initial]
+export interface TastingStorage {
+  load(): TastingPersistedState
+  save(state: TastingPersistedState): void
+}
+
+const emptyState = (): TastingPersistedState => ({ tastings: [], cup: null })
+
+export function createMemoryStorage(initial: TastingPersistedState = emptyState()): TastingStorage {
+  let data: TastingPersistedState = {
+    tastings: [...initial.tastings],
+    cup: initial.cup ? { paths: [...initial.cup.paths] } : null,
+  }
   return {
-    load: () => [...data],
-    save: (tastings) => {
-      data = [...tastings]
+    load: () => ({
+      tastings: [...data.tastings],
+      cup: data.cup ? { paths: [...data.cup.paths] } : null,
+    }),
+    save: (state) => {
+      data = {
+        tastings: [...state.tastings],
+        cup: state.cup ? { paths: [...state.cup.paths] } : null,
+      }
     },
   }
 }
 
 export function createMmkvStorage(key = DEFAULT_KEY): TastingStorage {
   return {
-    load: () => load<Tasting[]>(key) ?? [],
-    save: (tastings) => {
-      save(key, tastings)
+    load: () => load<TastingPersistedState>(key) ?? emptyState(),
+    save: (state) => {
+      save(key, state)
     },
   }
 }

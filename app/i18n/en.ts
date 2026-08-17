@@ -24,6 +24,7 @@ const en = {
   },
   journalScreen: {
     placeholder: "Saved tastings will show up here.",
+    deleteTasting: "Delete",
   },
   accountScreen: {
     appearance: {
@@ -63,8 +64,15 @@ const en = {
     depthNarrowing: "Narrowing",
     depthSpecific: "Specific",
     goDeeper: "Go deeper",
-    saveTasting: "Save tasting",
+    addNote: "Add note",
+    commitTasting: "Save tasting",
+    save: "Save",
+    clear: "Clear",
+    discardCup: "Discard cup",
+    cupWithCount: "Cup · {{count}}",
+    removeNote: "Remove",
     lastTasting: "Last tasting",
+    notesCount: "{{count}} notes",
   },
 }
 

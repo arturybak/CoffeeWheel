@@ -27,6 +27,7 @@ const es: Translations = {
   },
   journalScreen: {
     placeholder: "Las catas guardadas aparecerán aquí.",
+    deleteTasting: "Eliminar",
   },
   accountScreen: {
     appearance: {
@@ -67,8 +68,15 @@ const es: Translations = {
     depthNarrowing: "Restricción",
     depthSpecific: "Específico",
     goDeeper: "Profundiza más",
-    saveTasting: "Guardar cata",
+    addNote: "Añadir nota",
+    commitTasting: "Guardar cata",
+    save: "Guardar",
+    clear: "Vaciar",
+    discardCup: "Descartar taza",
+    cupWithCount: "Taza · {{count}}",
+    removeNote: "Quitar",
     lastTasting: "Última cata",
+    notesCount: "{{count}} notas",
   },
 }
 

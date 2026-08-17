@@ -16,6 +16,10 @@ const TUNING = {
   centerDrop: spacing.xl,
   heroPaddingH: spacing.lg,
   heroPaddingBottom: spacing.lg,
+  /** Gap between wheel outer edge and the Cup rail. */
+  cupClearGap: spacing.md,
+  /** Cap so the Cup column stays a side rail, not a banner. */
+  cupMaxWidth: 148,
 } as const
 
 /** Stage height guess before onLayout — fraction of window height below top chrome. */
@@ -31,6 +35,9 @@ export interface WheelLayout {
   heroMinLeft: number
   heroPaddingH: number
   heroPaddingBottom: number
+  /** Narrow top-right rail for Cup notes — clear of the wheel disk. */
+  cupColumnWidth: number
+  cupPaddingH: number
 }
 
 export function estimateStageHeight(screenHeight: number): number {
@@ -49,6 +56,13 @@ export function computeWheelLayout(screenWidth: number, stageHeight: number): Wh
   const wheelCanvasHeight = wheelCenterY + wheelOuterR + TUNING.selectionExtent
   const wheelCanvasWidth = wheelOuterR + TUNING.selectionExtent + TUNING.canvasPadding
 
+  const cupPaddingH = TUNING.heroPaddingH
+  // Wheel is left-anchored at cx=0; clear space is everything right of the disk.
+  const cupColumnWidth = Math.max(
+    96,
+    Math.min(TUNING.cupMaxWidth, screenWidth - wheelOuterR - TUNING.cupClearGap - cupPaddingH),
+  )
+
   return {
     wheelOuterR,
     wheelInnerR,
@@ -59,5 +73,7 @@ export function computeWheelLayout(screenWidth: number, stageHeight: number): Wh
     heroMinLeft: screenWidth * TUNING.heroMinLeftRatio,
     heroPaddingH: TUNING.heroPaddingH,
     heroPaddingBottom: TUNING.heroPaddingBottom,
+    cupColumnWidth,
+    cupPaddingH,
   }
 }

@@ -27,6 +27,7 @@ const pl: Translations = {
   },
   journalScreen: {
     placeholder: "W tym miejscu będą wyświetlane zapisane degustacje.",
+    deleteTasting: "Usuń",
   },
   accountScreen: {
     appearance: {
@@ -67,8 +68,15 @@ const pl: Translations = {
     depthNarrowing: "Zawężanie",
     depthSpecific: "Szczegółowe",
     goDeeper: "Dowiedz się więcej",
-    saveTasting: "Zapisz degustację",
+    addNote: "Dodaj nutę",
+    commitTasting: "Zapisz degustację",
+    save: "Zapisz",
+    clear: "Wyczyść",
+    discardCup: "Odrzuć filiżankę",
+    cupWithCount: "Filiżanka · {{count}}",
+    removeNote: "Usuń",
     lastTasting: "Ostatnia degustacja",
+    notesCount: "{{count}} nut",
   },
 }
 
